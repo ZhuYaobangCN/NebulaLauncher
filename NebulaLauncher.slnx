@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NebulaLauncher.App/NebulaLauncher.App.csproj" />
+    <Project Path="src/NebulaLauncher.Application/NebulaLauncher.Application.csproj" />
+    <Project Path="src/NebulaLauncher.Core/NebulaLauncher.Core.csproj" />
+    <Project Path="src/NebulaLauncher.Infrastructure.Windows/NebulaLauncher.Infrastructure.Windows.csproj" />
+    <Project Path="src/NebulaLauncher.Maintenance/NebulaLauncher.Maintenance.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NebulaLauncher.DesktopChecks/NebulaLauncher.DesktopChecks.csproj" />
+    <Project Path="tests/NebulaLauncher.Tests/NebulaLauncher.Tests.csproj" />
+  </Folder>
+</Solution>

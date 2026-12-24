@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+*.ico binary
+# Preserve upstream attribution bytes, including their existing whitespace.
+licenses/* -text whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol

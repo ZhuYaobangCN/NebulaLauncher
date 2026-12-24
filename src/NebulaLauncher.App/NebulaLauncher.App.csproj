@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets/nebula.ico</ApplicationIcon>
+    <Version>0.1.0-beta.5</Version>
+    <Product>Nebula Launcher</Product>
+    <Description>蜂窝分类桌面启动器</Description>
+    <!-- WPF owns startup and DPI awareness; WinForms is used only for the tray and screen lookup. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="NebulaLauncher.DesktopChecks" />
+    <Resource Include="Assets/nebula-wallpaper.png" />
+    <Resource Include="Assets/nebula.ico" />
+    <Content Include="../../LICENSE" Link="LICENSE"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../THIRD_PARTY_NOTICES.md" Link="THIRD_PARTY_NOTICES.md"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../licenses/*" Link="licenses/%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <ProjectReference Include="../NebulaLauncher.Application/NebulaLauncher.Application.csproj" />
+    <ProjectReference Include="../NebulaLauncher.Infrastructure.Windows/NebulaLauncher.Infrastructure.Windows.csproj" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+</Project>

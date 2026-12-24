@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Maintenance/MaintenanceTemporaryCleanupNative.cs" />
+    <EmbeddedResource Include="Widgets/Scripts/*.lua" />
+    <InternalsVisibleTo Include="NebulaLauncher.Tests" />
+    <ProjectReference Include="../NebulaLauncher.Application/NebulaLauncher.Application.csproj" />
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="MoonSharp" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" />
+  </ItemGroup>
+</Project>

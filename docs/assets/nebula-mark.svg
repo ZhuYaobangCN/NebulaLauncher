@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Nebula Launcher</title>
+  <desc id="desc">深蓝六边形外壳，青色与紫色分段边框，中央为明亮的蜂窝能量核心。</desc>
+  <defs>
+    <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#132C46"/>
+      <stop offset="1" stop-color="#100F28"/>
+    </linearGradient>
+    <linearGradient id="left" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#29CADB"/>
+      <stop offset="1" stop-color="#178CB8"/>
+    </linearGradient>
+    <linearGradient id="right" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#657AE6"/>
+      <stop offset="1" stop-color="#7B5DE4"/>
+    </linearGradient>
+  </defs>
+  <path d="M128 12 228 70 228 186 128 244 28 186 28 70Z" fill="url(#shell)" stroke="#385473" stroke-width="4" stroke-linejoin="round"/>
+  <g fill="none" stroke-width="9" stroke-linecap="square" stroke-linejoin="round">
+    <path d="M42 116V78L128 28 184 60" stroke="#66EDFA"/>
+    <path d="M214 140V178L128 228 72 196" stroke="#9288FF"/>
+  </g>
+  <path d="M57 172V92L126 52M130 204 199 164V84" fill="none" stroke="#355971" stroke-width="3"/>
+  <path d="M128 69 183 101 183 163 128 195 73 163 73 101Z" fill="#071426"/>
+  <path d="M128 64 182 96 128 128 74 96Z" fill="#92F6F6"/>
+  <path d="M74 96 128 128V192L74 160Z" fill="url(#left)"/>
+  <path d="M128 128 182 96V160L128 192Z" fill="url(#right)"/>
+  <path d="M128 100 152 114V142L128 156 104 142V114Z" fill="#0B233A" stroke="#D1FFFE" stroke-width="5"/>
+  <path d="M128 115 139 122V135L128 141 117 135V122Z" fill="#B7FFFA"/>
+  <path d="M43 143V162M213 94V113" fill="none" stroke="#9CE2EF" stroke-width="7" stroke-linecap="square"/>
+</svg>

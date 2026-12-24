@@ -1,0 +1,21 @@
+**/bin/
+**/obj/
+.vs/
+.idea/
+*.user
+*.suo
+TestResults/
+**/TestResults/
+work/
+outputs/
+# Local development instructions and tool settings
+AGENTS.md
+AGENTS.override.md
+/.agents/
+/.codex/
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.bundle
+.DS_Store

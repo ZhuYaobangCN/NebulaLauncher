@@ -1,0 +1,195 @@
+name: Release & Sign (SignPath Foundation)
+
+on:
+  workflow_dispatch:
+    inputs:
+      signing_policy:
+        description: SignPath signing policy slug
+        type: choice
+        required: true
+        default: test-signing
+        options:
+          - test-signing
+          - release-signing
+      run_verification:
+        description: Run full build, xUnit and DesktopChecks before signing
+        type: boolean
+        required: true
+        default: true
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-signpath-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: ${{ github.event_name == 'push' || inputs.run_verification }}
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Verify Release build, xUnit, DesktopChecks and scripts
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1 -Configuration Release -Verify
+
+  build-and-sign:
+    needs: verify
+    if: ${{ always() && (needs.verify.result == 'success' || needs.verify.result == 'skipped') }}
+    runs-on: windows-latest
+    env:
+      SIGNING_POLICY: ${{ github.event_name == 'push' && 'release-signing' || inputs.signing_policy }}
+      INNO_SETUP_URL: https://github.com/jrsoftware/issrc/releases/download/is-7_1_0/innosetup-7.1.0-x64.exe
+      INNO_SETUP_SHA256: 0362a383ed217d4c4239b5933866dd96d3eb2102737da92f80f6057a4b40df2f
+    steps:
+      - name: Validate SignPath configuration
+        shell: powershell
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          SIGNPATH_PROJECT_SLUG: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:SIGNPATH_API_TOKEN) -or
+              [string]::IsNullOrWhiteSpace($env:SIGNPATH_ORGANIZATION_ID) -or
+              [string]::IsNullOrWhiteSpace($env:SIGNPATH_PROJECT_SLUG)) {
+            throw 'Missing SignPath settings. Configure secret SIGNPATH_API_TOKEN and variables SIGNPATH_ORGANIZATION_ID and SIGNPATH_PROJECT_SLUG first (see docs/CODE_SIGNING_POLICY.md).'
+          }
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Install verified Inno Setup 7.1.0
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $toolsDir = Join-Path $PWD 'work/tools'
+          $installer = Join-Path $toolsDir 'innosetup-7.1.0-x64.exe'
+          $installDir = Join-Path $toolsDir 'inno-setup-7.1.0'
+          New-Item -ItemType Directory -Force -Path $toolsDir | Out-Null
+          Invoke-WebRequest -Uri $env:INNO_SETUP_URL -OutFile $installer
+          $actualSha = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actualSha -cne $env:INNO_SETUP_SHA256) {
+            throw "Inno Setup SHA256 mismatch: expected $($env:INNO_SETUP_SHA256), got $actualSha"
+          }
+          $sig = Get-AuthenticodeSignature -LiteralPath $installer
+          if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch '(?:^|,\s*)CN=Pyrsys B\.V\.(?:,|$)') {
+            throw "Inno Setup signature check failed: Status=$($sig.Status), Signer=$($sig.SignerCertificate.Subject)"
+          }
+          $proc = Start-Process -FilePath $installer -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', "/DIR=$installDir") -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "Inno Setup installation failed with exit code $($proc.ExitCode)" }
+          $iscc = Join-Path $installDir 'ISCC.exe'
+          if (!(Test-Path -LiteralPath $iscc -PathType Leaf)) { throw 'ISCC.exe not found after Inno Setup installation.' }
+          Write-Output "ISCC_PATH=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Stage 1 - Publish unsigned binaries & prepare SignPath payload
+        id: prepare_payload
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\signpath-release.ps1 `
+            -Action PrepareUnsignedPayload `
+            -GitHubOutputPath $env:GITHUB_OUTPUT
+
+      - name: Stage 1 - Upload unsigned first-party binaries artifact
+        id: upload_unsigned_binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-binaries-${{ steps.prepare_payload.outputs.version }}
+          path: ${{ steps.prepare_payload.outputs.unsigned_binaries_zip }}
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Stage 1 - Sign first-party binaries via SignPath Foundation
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ env.SIGNING_POLICY }}
+          artifact-configuration-slug: app-binaries
+          github-artifact-id: ${{ steps.upload_unsigned_binaries.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed-binaries-download
+
+      - name: Stage 2 - Build Windows x64 installer from signed binaries
+        id: build_installer
+        shell: powershell
+        run: |
+          $signedZip = (Get-ChildItem -LiteralPath 'signed-binaries-download' -File -Filter '*.zip' | Select-Object -First 1).FullName
+          if (!$signedZip) { throw 'Signed binaries zip was not returned by SignPath.' }
+          $argsList = @(
+            '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', '.\scripts\signpath-release.ps1',
+            '-Action', 'BuildInstallerFromSignedPayload',
+            '-CandidateDirectory', '${{ steps.prepare_payload.outputs.candidate_dir }}',
+            '-SignedPayloadZip', $signedZip,
+            '-CompilerPath', $env:ISCC_PATH,
+            '-GitHubOutputPath', $env:GITHUB_OUTPUT
+          )
+          if ($env:SIGNING_POLICY -eq 'test-signing') { $argsList += '-AllowTestCertificate' }
+          & powershell @argsList
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Stage 2 - Upload unsigned installer artifact
+        id: upload_unsigned_installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-installer-${{ steps.prepare_payload.outputs.version }}
+          path: ${{ steps.build_installer.outputs.unsigned_installer_path }}
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Stage 2 - Sign Windows x64 installer via SignPath Foundation
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ env.SIGNING_POLICY }}
+          artifact-configuration-slug: installer-exe
+          github-artifact-id: ${{ steps.upload_unsigned_installer.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed-installer-download
+
+      - name: Stage 3 - Verify signed installer and finalize manifests
+        id: finalize_installer
+        shell: powershell
+        run: |
+          $signedExe = (Get-ChildItem -LiteralPath 'signed-installer-download' -File -Filter '*.exe' | Select-Object -First 1).FullName
+          if (!$signedExe) { throw 'Signed installer executable was not returned by SignPath.' }
+          $argsList = @(
+            '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', '.\scripts\signpath-release.ps1',
+            '-Action', 'FinalizeSignedInstaller',
+            '-CandidateDirectory', '${{ steps.prepare_payload.outputs.candidate_dir }}',
+            '-SignedInstallerPath', $signedExe,
+            '-CompilerPath', $env:ISCC_PATH,
+            '-GitHubOutputPath', $env:GITHUB_OUTPUT
+          )
+          if ($env:SIGNING_POLICY -eq 'test-signing') { $argsList += '-AllowTestCertificate' }
+          & powershell @argsList
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload verified signed release candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-release-${{ steps.prepare_payload.outputs.version }}-${{ env.SIGNING_POLICY }}
+          path: |
+            ${{ steps.prepare_payload.outputs.candidate_dir }}/manifest.json
+            ${{ steps.prepare_payload.outputs.candidate_dir }}/installer/**
+          if-no-files-found: error
+          retention-days: 30

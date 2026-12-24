@@ -1,0 +1,47 @@
+<DrawingImage xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+  <DrawingImage.Drawing>
+    <DrawingGroup>
+      <GeometryDrawing Brush="Transparent" Geometry="M0,0 H256 V256 H0 Z" />
+      <GeometryDrawing Geometry="M128,12 L228,70 L228,186 L128,244 L28,186 L28,70 Z">
+        <GeometryDrawing.Brush>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#132C46" Offset="0" /><GradientStop Color="#100F28" Offset="1" />
+          </LinearGradientBrush>
+        </GeometryDrawing.Brush>
+        <GeometryDrawing.Pen><Pen Brush="#385473" Thickness="4" LineJoin="Round" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+      <GeometryDrawing Geometry="M42,116 L42,78 L128,28 L184,60">
+        <GeometryDrawing.Pen><Pen Brush="#66EDFA" Thickness="9" LineJoin="Round" StartLineCap="Square" EndLineCap="Square" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+      <GeometryDrawing Geometry="M214,140 L214,178 L128,228 L72,196">
+        <GeometryDrawing.Pen><Pen Brush="#9288FF" Thickness="9" LineJoin="Round" StartLineCap="Square" EndLineCap="Square" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+      <GeometryDrawing Geometry="M57,172 L57,92 L126,52 M130,204 L199,164 L199,84">
+        <GeometryDrawing.Pen><Pen Brush="#355971" Thickness="3" LineJoin="Round" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+      <GeometryDrawing Brush="#071426" Geometry="M128,69 L183,101 L183,163 L128,195 L73,163 L73,101 Z" />
+      <GeometryDrawing Brush="#92F6F6" Geometry="M128,64 L182,96 L128,128 L74,96 Z" />
+      <GeometryDrawing Geometry="M74,96 L128,128 L128,192 L74,160 Z">
+        <GeometryDrawing.Brush>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#29CADB" Offset="0" /><GradientStop Color="#178CB8" Offset="1" />
+          </LinearGradientBrush>
+        </GeometryDrawing.Brush>
+      </GeometryDrawing>
+      <GeometryDrawing Geometry="M128,128 L182,96 L182,160 L128,192 Z">
+        <GeometryDrawing.Brush>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#657AE6" Offset="0" /><GradientStop Color="#7B5DE4" Offset="1" />
+          </LinearGradientBrush>
+        </GeometryDrawing.Brush>
+      </GeometryDrawing>
+      <GeometryDrawing Brush="#0B233A" Geometry="M128,100 L152,114 L152,142 L128,156 L104,142 L104,114 Z">
+        <GeometryDrawing.Pen><Pen Brush="#D1FFFE" Thickness="5" LineJoin="Round" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+      <GeometryDrawing Brush="#B7FFFA" Geometry="M128,115 L139,122 L139,135 L128,141 L117,135 L117,122 Z" />
+      <GeometryDrawing Geometry="M43,143 L43,162 M213,94 L213,113">
+        <GeometryDrawing.Pen><Pen Brush="#9CE2EF" Thickness="7" StartLineCap="Square" EndLineCap="Square" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+    </DrawingGroup>
+  </DrawingImage.Drawing>
+</DrawingImage>

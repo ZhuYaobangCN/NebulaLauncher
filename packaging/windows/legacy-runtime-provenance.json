@@ -1,0 +1,51 @@
+{
+  "SchemaVersion": 1,
+  "RuntimeFiles": 470,
+  "Candidates": [
+    {
+      "RuntimeVersion": "10.0.9",
+      "SourceRevision": "601e909573a3e2940313241153362d5b92228eab",
+      "ManifestSha256": "015b86048a3e0a82119110500fbaf4cac86effbe63e5454ad56d742874bf0c8b",
+      "RuntimePacks": [
+        {
+          "Id": "microsoft.netcore.app.runtime.win-x64",
+          "Sha256": "b681046aef7cc0ffa9fec3ad865f033c7165300bd295c4a8902f24150a3fa414"
+        },
+        {
+          "Id": "microsoft.windowsdesktop.app.runtime.win-x64",
+          "Sha256": "582c8ae14cd3c0f651d8bdd6fcd0d7716489b0498d96decb6fa3220330593155"
+        }
+      ]
+    },
+    {
+      "RuntimeVersion": "10.0.12",
+      "SourceRevision": "0a70afbf3ba50afd1b03806d2b6b78e02a06ce92",
+      "ManifestSha256": "6aa026a53822e1e322e1bb92ff8db37f00b00751ad224158ebd8859bebdc44c1",
+      "RuntimePacks": [
+        {
+          "Id": "microsoft.netcore.app.runtime.win-x64",
+          "Sha256": "0f63dee7ca4383cb16848966f81e439399e2058e1671ebe27e5eaf4b200e8691"
+        },
+        {
+          "Id": "microsoft.windowsdesktop.app.runtime.win-x64",
+          "Sha256": "68bce56d2402969d82ac77fbd2b2a54f55fda86ea060366e6ddb832353dab80a"
+        }
+      ]
+    },
+    {
+      "RuntimeVersion": "10.0.13",
+      "SourceRevision": "5f9bda3705d8662c2e130f0872f8b37fc5ccc9e1",
+      "ManifestSha256": "6a977eaec8a8156f1d190fb45ae551ebcd7ca08ed034b889876e264dd646a001",
+      "RuntimePacks": [
+        {
+          "Id": "microsoft.netcore.app.runtime.win-x64",
+          "Sha256": "c66885d464697be75676b4d1fbca38b8806f3af01d65d27205b3f06add094444"
+        },
+        {
+          "Id": "microsoft.windowsdesktop.app.runtime.win-x64",
+          "Sha256": "af044758d6bc23eca96b60c9ce13b38f211c3e736eef9458de3cadbbd3e20ff2"
+        }
+      ]
+    }
+  ]
+}

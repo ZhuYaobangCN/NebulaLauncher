@@ -1,0 +1,32 @@
+<UserControl x:Class="NebulaLauncher.App.Controls.ShortcutSettingsControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="True">
+    <StackPanel>
+        <TextBlock x:Name="EditorHeading" Text="自定义快捷键" FontSize="15" FontWeight="SemiBold" Foreground="#E0EDF5" Margin="0,0,0,8"/>
+        <TextBlock x:Name="EditorDescription" Text="录入不会触发原快捷键，按 Esc 取消。"
+                   TextWrapping="Wrap" Foreground="#9BAFC4" Margin="0,0,0,10"/>
+        <ComboBox x:Name="ActionChoices" ItemsSource="{Binding ShortcutRows}" DisplayMemberPath="Name" SelectedValuePath="Id"
+                  SelectionChanged="ActionChanged" MinHeight="34" Margin="0,0,0,8"/>
+        <Border x:Name="ShortcutValueFrame" Background="#223247" CornerRadius="6" Padding="12,8" Margin="0,0,0,8">
+            <TextBlock Text="{Binding SelectedItem.Label, ElementName=ActionChoices}" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectedItem.Label, ElementName=ActionChoices}"/>
+        </Border>
+        <WrapPanel Margin="0,0,0,8">
+            <Button x:Name="RecordButton" Content="录入按键" Style="{StaticResource QuietButton}"
+                    Click="RecordClicked" IsEnabled="{Binding CanApplyShortcuts}" Margin="0,0,8,4"/>
+            <Button x:Name="ClearButton" Content="清空" Style="{StaticResource QuietButton}" Click="ClearClicked"
+                    ToolTip="不使用该小组件的启动快捷键" Margin="0,0,0,4" IsEnabled="False"/>
+        </WrapPanel>
+        <TextBlock x:Name="ShortcutHint" TextWrapping="Wrap" Foreground="#9BAFC4" Margin="0,0,0,8" Visibility="Collapsed"/>
+        <TextBlock x:Name="RecordingHint" Text="正在录入：按下组合键；Esc 取消录入。" Foreground="#FFCF8A" Visibility="Collapsed"
+                   TextWrapping="Wrap" Margin="0,0,0,8"/>
+        <WrapPanel>
+            <Button x:Name="ApplyButton" Content="应用快捷键" Style="{StaticResource PrimaryButton}" Click="ApplyClicked"
+                    IsEnabled="{Binding CanApplyShortcuts}" Margin="0,0,8,8"/>
+            <Button x:Name="ResetButton" Content="恢复默认按键" Style="{StaticResource QuietButton}" Click="ResetClicked"
+                    IsEnabled="{Binding CanApplyShortcuts}" Margin="0,0,0,8"/>
+        </WrapPanel>
+        <TextBlock x:Name="ShortcutStatusText" Text="{Binding ShortcutStatus}" TextWrapping="Wrap" Foreground="#B0C5D8"/>
+    </StackPanel>
+</UserControl>

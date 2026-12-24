@@ -1,0 +1,19 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <Deterministic>true</Deterministic>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <RestorePackagesPath>$(MSBuildThisFileDirectory)work/nuget/packages</RestorePackagesPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(NebulaReleasePublish)' == 'true'">
+    <!-- Keep RID restore graphs separate from ordinary development lock files. -->
+    <NuGetLockFilePath>$(MSBuildProjectDirectory)/packages.release.lock.json</NuGetLockFilePath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(NebulaMaintenancePublish)' == 'true'">
+    <!-- Single-file tooling adds its own graph; do not replace ordinary application release locks. -->
+    <NuGetLockFilePath>$(MSBuildProjectDirectory)/packages.maintenance.lock.json</NuGetLockFilePath>
+  </PropertyGroup>
+</Project>
