@@ -27,9 +27,18 @@
 2. **不同软件需要不同的启动参数、输入法或代理环境**：右键任意应用图标，在指针处就地弹出紧凑的 Win11 风格菜单：一键本次管理员运行，或展开独立设置窗口为该软件单独绑定启动参数、自定义图标、切换前台自动切输入法，以及 Clash Verge Rev 代理检查条件。
 3. **想在桌面常驻实用状态，又不想装一堆臃肿托盘工具**：内置可选桌面小组件：时长/日期倒计时、CPU/内存/网速 60 秒实时曲线、音频频谱、AI 额度（Gemini 配额 / DeepSeek 余额）与屏幕翻转、临时锁屏，全部独立开关、可自由拖动与等比缩放。
 
-<p align="center">
-  <img src="docs/assets/preview-overview.png" alt="Nebula Launcher 星云分类总览界面" width="92%">
-</p>
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/preview-overview.jpg" alt="Nebula Launcher 星云分类总览界面" width="100%"><br>
+      <sub>总览界面：顶部 10 槽最近使用 · 左侧媒体库 · 双扇区星云分类</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/preview-expanded.jpg" alt="Nebula Launcher 悬停展开分类应用" width="100%"><br>
+      <sub>悬停分类自动展开六边形应用（演示含自选本地壁纸效果；默认安装包内置原创深空星云壁纸）</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -55,11 +64,11 @@
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/assets/preview-context-menu.png" alt="Win11 风格就地展开右键菜单" width="100%"><br>
+      <img src="docs/assets/preview-context-menu.jpg" alt="Win11 风格就地展开右键菜单" width="100%"><br>
       <sub>右键图标就地展开紧凑菜单（含运行状态点与配置摘要）</sub>
     </td>
     <td width="50%" align="center">
-      <img src="docs/assets/preview-app-settings.png" alt="应用独立详细设置窗口" width="100%"><br>
+      <img src="docs/assets/preview-app-settings.jpg" alt="应用独立详细设置窗口" width="100%"><br>
       <sub>点击复杂设置项展开独立分页详细设置窗口</sub>
     </td>
   </tr>
@@ -76,7 +85,7 @@
   - **时长倒计时 / 日期倒计时**：置顶显示，平时点击穿透不挡操作，按住 `Ctrl + Alt` 可点击按钮、拖动或缩放。
 
 <p align="center">
-  <img src="docs/assets/preview-widgets.png" alt="小组件统一管理面板" width="76%">
+  <img src="docs/assets/preview-widgets.jpg" alt="小组件统一管理面板" width="84%">
 </p>
 
 ---
