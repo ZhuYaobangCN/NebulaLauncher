@@ -153,7 +153,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\run.ps1 -Configura
 ## 隐私、代码签名与开源许可
 
 - **本地优先、零遥测**：软件不收集遥测或统计数据，不自动上传配置或日志；代理检查仅访问用户配置的本机回环接口，AI 额度组件默认关闭且 DeepSeek API Key 经 Windows 当前用户 DPAPI 加密存储在本地、不写入备份 ZIP。
-- **代码签名（Code Signing）**：面向公开开源发行版接入 **SignPath Foundation** 免费开源代码签名流水线（通过 GitHub Actions 官方托管 Runner 自动构建并经人工审批签发，策略与隐私详情见 [CODE_SIGNING_POLICY.md](docs/CODE_SIGNING_POLICY.md)）。
+- **代码签名（Code signing policy）**：面向公开开源发行版接入 **SignPath Foundation** 免费开源代码签名流水线（通过 GitHub Actions 官方托管 Runner 自动构建并经人工审批签发，详见 [Code signing policy](docs/CODE_SIGNING_POLICY.md)）。
   > Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org) (for official signed CI releases once approved).
 - **开源许可**：项目源码、原创图标与程序生成的默认深空星云壁纸采用 [MIT 许可证](LICENSE)（维护者：**EterMory / ZhuYaobangCN**）。第三方运行依赖、Unicode Unihan 数据与 Inno Setup 构建工具声明详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 和 [依赖清单](docs/DEPENDENCIES.md)。
 

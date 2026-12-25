@@ -43,7 +43,7 @@
 - [x] beta.2 依赖运行时候选已重建，MIT LICENSE 及声明原文核对通过；旧候选及原摘要保持。
 - [x] 完成 beta.3 的最终构建与自动化回归，使用替身检查缺层准备、已有分层复用、宿主变化与失败退避，并记录实际结果；真实登录恢复另行验收。
 - [x] 将默认内置壁纸替换为原创 MIT 许可程序生成壁纸，并以干净的公开分支历史推送至 GitHub（不包含旧历史中的未授权壁纸和旧版 SQLite 依赖）。
-- [ ] 向 [SignPath Foundation](https://signpath.org/open-source) 提交免费开源代码签名申请，安装 SignPath GitHub App 并配置仓库凭据（详见[代码签名策略](CODE_SIGNING_POLICY.md)）。
+- [ ] 向 [SignPath Foundation](https://signpath.org/apply) 提交免费开源代码签名申请（条款见 [signpath.org/terms](https://signpath.org/terms)），安装 SignPath GitHub App 并配置仓库凭据（详见[代码签名策略](CODE_SIGNING_POLICY.md)）。
 - [x] 完成 beta.3 文件集合、版本、架构、许可、SHA256 与清单相互引用复核；确认 `SourceDirty=false`、`SelfContained=false`，实际未签名状态与说明一致。检查维护单文件内嵌配置、`LatestPatch` 和固定运行时下载元数据，排除共享框架、测试程序、PDB、个人配置及运行数据。beta.2 的已完成复核仅保留为历史结果。
 - [ ] 在 Windows 11 x64 干净快照验证缺少运行时在线补装、已有兼容运行时跳过下载、断网与取消重试、错误架构/旧版检测、普通权限运行、自包含版本迁移、真实升级、失败恢复、默认清理、保留及重装；补充单独移除运行时后的修复。旧候选的部分虚拟机结果不自动覆盖新包。
 - [ ] 补充不同账户 UAC、共享数据、导入快捷方式、自定义图标、壁纸及备份样本。目录链接与摘要检查减少误写风险，不作为对抗同一用户恶意并发修改文件系统的隔离机制。

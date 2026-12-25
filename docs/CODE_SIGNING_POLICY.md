@@ -83,4 +83,4 @@ GitHub 仓库需配置的凭据与变量（均不写入源码库）：
 
 1. **内置资源开源合规（已完成）**：默认壁纸 `src/NebulaLauncher.App/Assets/nebula-wallpaper.png` 已替换为由 [scripts/generate-default-wallpaper.ps1](../scripts/generate-default-wallpaper.ps1) 程序生成的原创 MIT 许可深空星云壁纸，且公开仓库主分支使用干净的发布基线历史（不含任何来源未确认的历史图片资源）。
 2. **启用双因素认证（MFA）**：在 GitHub 与 SignPath 账户上均开启 MFA。
-3. **完成 SignPath 申请与审批**：前往 [signpath.org/open-source](https://signpath.org/open-source) 提交开源项目申请，安装 SignPath GitHub App，待审批通过后先用 `test-signing` 策略试跑一次工作流，再切换 `release-signing` 人工审批签发正式版。
+3. **完成 SignPath 申请与审批**：对照 [SignPath Foundation 条款](https://signpath.org/terms) 确认条件后，前往 [signpath.org/apply](https://signpath.org/apply) 提交开源项目申请，安装 SignPath GitHub App，待审批通过后先用 `test-signing` 策略试跑一次工作流，再切换 `release-signing` 人工审批签发正式版。
