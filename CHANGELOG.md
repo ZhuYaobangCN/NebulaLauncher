@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-beta.5 (2026-12-27 · GitHub Pre-release)
+
+- 发布首个公开 GitHub Beta 预发布版本（`v0.1.0-beta.5`，来源公开主分支干净提交 `544326a`，未签名安装包约 5.19 MiB，内置原创 MIT 默认壁纸，继续不捆绑 .NET 运行时并要求最低 x64 .NET 10.0.14 桌面运行时）；在 `Directory.Build.props` 统一全部 6 个自研程序集元数据，并在未配置 SignPath 变量时使标签触发工作流仅运行构建验证。
 
 - 准备 GitHub 公开开源发布：将默认内置壁纸替换为由 `scripts/generate-default-wallpaper.ps1` 程序生成的原创 MIT 许可 1920×1080 深空星云壁纸（移除原来源未确认的壁纸素材），同步更新 `THIRD_PARTY_NOTICES.md` 与 `docs/CODE_SIGNING_POLICY.md`，并全面修缮 `README.md`（补充四张原创壁纸界面预览图、核心用途说明、30 秒上手步骤与快捷键速查表）。
 

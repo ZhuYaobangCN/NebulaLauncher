@@ -1,10 +1,10 @@
 # 发布前审查清单
 
-更新：2026-12-25。目标为 **0.1.0-beta.5 · Windows 11 x64**，托管平台为 GitHub（`ZhuYaobangCN/NebulaLauncher`）。默认内置壁纸已替换为由 `scripts/generate-default-wallpaper.ps1` 程序生成的原创 MIT 许可深空星云壁纸，第三方组件与 Unicode 数据保留[第三方声明](../THIRD_PARTY_NOTICES.md)。
+更新：2026-12-27。目标为 **0.1.0-beta.5 · Windows 11 x64**，托管平台为 GitHub（`ZhuYaobangCN/NebulaLauncher`）。默认内置壁纸已替换为由 `scripts/generate-default-wallpaper.ps1` 程序生成的原创 MIT 许可深空星云壁纸，第三方组件与 Unicode 数据保留[第三方声明](../THIRD_PARTY_NOTICES.md)。
 
-## beta.5 候选
+## beta.5 公开预发布候选
 
-本轮纳入 AI 额度小组件、右键一次性管理员启动与 Win11 风格就地展开右键菜单和独立详细设置窗口。Release 离线构建零警告/零错误，1412 项 xUnit（进程内执行器）、全部 DesktopChecks 与 12 个脚本检查通过。从干净提交 `6be137cb4049401d5eef6c50be798458a29d53ee` 生成 4,510,695 字节的安装器；30 个应用文件、12 个维护内嵌条目、28 项构建输入、两份清单、许可与摘要复核通过，`SourceDirty=false`、`SelfContained=false`，未签名、`CleanMachineValidated=false`。精确摘要及来源见[beta.5 说明](releases/0.1.0-beta.5.md)，后续纯文档提交不改变该包来源；实际安装、升级、卸载及新功能实机体验未实测。
+本轮纳入 AI 额度小组件、右键一次性管理员启动、Win11 风格就地展开右键菜单和独立详细设置窗口、原创 MIT 默认壁纸及统一的自研程序集元数据。Release 离线构建零警告/零错误，1412 项 xUnit（进程内执行器）、全部 DesktopChecks 与 14 个脚本检查通过。从公开主分支干净提交 `544326a2981fe1639a768bf6f00a99d234cfeba2` 重新生成 5,441,022 字节（约 5.19 MiB）的安装器（取代早期未更换壁纸前的本地候选 `6be137c`）；30 个应用文件、12 个维护内嵌条目、28 项构建输入、两份清单、许可与摘要复核通过，`SourceDirty=false`、`SelfContained=false`，未签名、`CleanMachineValidated=false`。精确摘要及来源见[beta.5 说明](releases/0.1.0-beta.5.md)，后续纯文档提交不改变该包来源；干净快照补装与完整卸载重装生命周期仍待实测。
 
 ## beta.4 历史候选
 

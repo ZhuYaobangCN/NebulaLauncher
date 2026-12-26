@@ -1,6 +1,12 @@
 # 验证记录
 
-最近整理：2026-12-25。
+最近整理：2026-12-27。
+
+## beta.5 公开预发布重建（含原创 MIT 壁纸与统一元数据）
+
+- 2026-12-27 在 `Directory.Build.props` 统一 6 个自研二进制的 `Product` 与 `Version=0.1.0-beta.5`，并在 `.github/workflows/release-signpath.yml` 为标签触发增加 SignPath 变量未配置时的条件跳过后，完整重跑离线验证：14 个 PowerShell 5.1 UTF-8 BOM 脚本解析通过、七项目 Release 离线构建 0 警告 0 错误、进程内 xUnit 1412/1412 全部通过、完整 `DesktopChecks` 全部 PASS。
+- 切换至公开主分支干净提交 `544326a2981fe1639a768bf6f00a99d234cfeba2` 通过官方 Inno Setup 7.1.0 离线重新构建 `NebulaLauncher-0.1.0-beta.5-win-x64-setup.exe`（5,441,022 字节，约 5.19 MiB，内置 1,477,676 字节原创 MIT 深空星云壁纸），SHA256 为 `23293e95e57707b5611925e8e6fc1bca138c87e432c76f492a5f7d971ca2f17e`，审计清单包 `NebulaLauncher-0.1.0-beta.5-win-x64-manifests.zip` SHA256 为 `eb8398643df82a5fbbd44c853709bd89e0493168e71f1da48a2bdcbbcf515869`。
+- 独立复核 30 个应用文件、12 个维护单文件内嵌条目、28 项构建输入、两份清单、`SHA256SUMS.txt`、许可文本、6 个自研二进制 `ProductVersion=0.1.0-beta.5+544326a2981fe1639a768bf6f00a99d234cfeba2`、便捷副本及上传附件摘要，全部一致。`SourceDirty=false`、`SelfContained=false`、`Signed=false`、`CleanMachineValidated=false`；此包作为 GitHub Pre-release `v0.1.0-beta.5` 发布（取代早期未替换壁纸前的本地候选 `6be137c`）。
 
 ## 原创默认壁纸替换与 GitHub 开源整理
 
