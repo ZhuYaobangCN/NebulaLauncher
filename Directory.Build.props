@@ -1,5 +1,7 @@
 <Project>
   <PropertyGroup>
+    <Product>Nebula Launcher</Product>
+    <Version>0.1.0-beta.5</Version>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
