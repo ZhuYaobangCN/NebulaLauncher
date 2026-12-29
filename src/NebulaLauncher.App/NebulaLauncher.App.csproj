@@ -6,7 +6,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets/nebula.ico</ApplicationIcon>
-    <Version>0.1.0-beta.5</Version>
+    <Version>0.1.0-beta.6</Version>
     <Product>Nebula Launcher</Product>
     <Description>蜂窝分类桌面启动器</Description>
     <!-- WPF owns startup and DPI awareness; WinForms is used only for the tray and screen lookup. -->

@@ -6,7 +6,7 @@
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>../NebulaLauncher.App/Assets/nebula.ico</ApplicationIcon>
-    <Version>0.1.0-beta.5</Version>
+    <Version>0.1.0-beta.6</Version>
     <Product>Nebula Launcher Maintenance</Product>
     <Description>星云启动器安装维护工具</Description>
   </PropertyGroup>

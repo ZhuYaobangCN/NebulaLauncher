@@ -138,6 +138,45 @@ public sealed class AiUsageSourceTests
         Assert.Equal(AiProviderState.Disabled, snapshot.DeepSeek.State);
     }
 
+    [Fact]
+    public void ParsesRealAgyV165CommandDataEnvelopeAndIgnoresDisabledBuckets()
+    {
+        var realPayload = """
+            {"conversation_id":"","status":"SUCCESS","response":"Gemini Models\tWeekly Limit Remaining\t70%\t2026-12-29T11:12:47Z\n","command":{"name":"usage","data":{"groups":[{"name":"Gemini Models","buckets":[{"id":"gemini-weekly","name":"Weekly Limit Remaining","window":"weekly","remaining_fraction":0.698022,"reset_time":"2026-12-29T11:12:47Z"},{"id":"gemini-5h","name":"Five Hour Limit Remaining","window":"5h","remaining_fraction":0.525993,"reset_time":"2026-12-29T15:33:44Z"}]},{"name":"Claude and GPT models","buckets":[{"id":"3p-weekly","window":"weekly","remaining_fraction":0,"reset_time":"2026-12-29T14:24:45Z"},{"id":"3p-5h","window":"5h","disabled":true,"remaining_fraction":1}]}]}}}
+            """;
+
+        var parsed = AiUsageJsonParser.ParseAgyUsage(realPayload);
+        Assert.Equal(AiProviderState.Available, parsed.State);
+        Assert.Equal(0.525993, parsed.ShortWindowRemainingFraction!.Value, 5);
+        Assert.Equal(DateTimeOffset.Parse("2026-12-29T15:33:44Z"), parsed.ShortWindowResetUtc);
+        Assert.Equal(0.698022, parsed.WeeklyRemainingFraction!.Value, 5);
+        Assert.Equal(DateTimeOffset.Parse("2026-12-29T11:12:47Z"), parsed.WeeklyResetUtc);
+
+        // When 5h bucket is disabled (e.g. weekly exhausted), parser must skip disabled=true and keep weekly 0%.
+        var disabledFiveHourPayload = """
+            {"status":"SUCCESS","command":{"name":"usage","data":{"groups":[{"name":"Gemini Models","buckets":[{"id":"gemini-weekly","window":"weekly","remaining_fraction":0,"reset_time":"2026-12-29T14:24:45Z"},{"id":"gemini-5h","window":"5h","disabled":true,"remaining_fraction":1}]}]}}}
+            """;
+        var exhausted = AiUsageJsonParser.ParseAgyUsage(disabledFiveHourPayload);
+        Assert.Equal(AiProviderState.Available, exhausted.State);
+        Assert.Null(exhausted.ShortWindowRemainingFraction);
+        Assert.Equal(0d, exhausted.WeeklyRemainingFraction);
+    }
+
+    [Fact]
+    public void ResolvesDefaultAgyFallbackPathWhenMissingFromPath()
+    {
+        var tempDir = Path.Combine(Path.GetTempPath(), "nebula-agy-resolve-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tempDir);
+        try
+        {
+            var fakeAgy = Path.Combine(tempDir, "agy.exe");
+            File.WriteAllText(fakeAgy, "stub");
+            var resolved = WindowsAiUsageSource.ResolveAgyExecutable(null, "", [fakeAgy]);
+            Assert.Equal(Path.GetFullPath(fakeAgy), resolved);
+        }
+        finally { Directory.Delete(tempDir, recursive: true); }
+    }
+
     private sealed class StubSecrets : ISecretProtector
     {
         public string Protect(string value) => "enc:" + Convert.ToBase64String(Encoding.UTF8.GetBytes(value));

@@ -48,17 +48,17 @@ public static class AiUsageJsonParser
         var root = document.RootElement;
         if (root.ValueKind != JsonValueKind.Object) throw new InvalidDataException("agy 返回内容不是 JSON 对象。");
         var payload = root;
-        if (TryGetObject(root, out var commandResult, "command_result", "commandResult"))
+        if (TryGetObject(root, out var commandObject, "command", "command_result", "commandResult"))
         {
-            var status = ReadString(commandResult, "status");
+            var status = ReadString(commandObject, "status") ?? ReadString(root, "status");
             if (status is not null && !status.Equals("success", StringComparison.OrdinalIgnoreCase) &&
                 !status.Equals("ok", StringComparison.OrdinalIgnoreCase))
             {
-                var message = ReadString(commandResult, "error", "message") ?? "agy 配额查询返回失败状态。";
+                var message = ReadString(commandObject, "error", "message") ?? ReadString(root, "error", "message") ?? "agy 配额查询返回失败状态。";
                 return new(AiProviderState.Error, null, null, null, null, null, null, SanitizeText(message, 120));
             }
-            if (TryGetObject(commandResult, out var innerData, "data")) payload = innerData;
-            else payload = commandResult;
+            if (TryGetObject(commandObject, out var innerData, "data")) payload = innerData;
+            else payload = commandObject;
         }
         else if (TryGetObject(root, out var topData, "data"))
         {
@@ -125,7 +125,7 @@ public static class AiUsageJsonParser
                 var doc = JsonDocument.Parse(candidate);
                 var root = doc.RootElement;
                 if (root.ValueKind == JsonValueKind.Object &&
-                    (HasAnyProperty(root, "command_result", "commandResult", "groups", "model_groups", "modelGroups", "buckets", "plan", "data")))
+                    (HasAnyProperty(root, "command", "command_result", "commandResult", "groups", "model_groups", "modelGroups", "buckets", "plan", "data")))
                     return doc;
                 doc.Dispose();
             }
@@ -152,9 +152,11 @@ public static class AiUsageJsonParser
             foreach (var bucket in buckets.EnumerateArray())
             {
                 if (bucket.ValueKind != JsonValueKind.Object) continue;
+                if (bucket.TryGetProperty("disabled", out var disabledElement) && disabledElement.ValueKind == JsonValueKind.True)
+                    continue;
                 var fraction = ReadFraction(bucket);
                 var reset = ReadResetTime(bucket);
-                var label = (ReadString(bucket, "id", "name", "window", "period", "type") ?? "").ToLowerInvariant();
+                var label = (ReadString(bucket, "window", "id", "name", "period", "type") ?? "").ToLowerInvariant();
                 if (label.Contains("week") || label.Contains("7d"))
                 {
                     weeklyFraction ??= fraction;

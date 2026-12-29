@@ -137,15 +137,17 @@ public sealed class WindowsAiUsageSource : IAiUsageSource
         }
     }
 
-    internal static string? ResolveAgyExecutable(string? configuredPath)
+    internal static string? ResolveAgyExecutable(string? configuredPath) =>
+        ResolveAgyExecutable(configuredPath, Environment.GetEnvironmentVariable("PATH"), DefaultAgyCandidatePaths());
+
+    internal static string? ResolveAgyExecutable(string? configuredPath, string? pathVariable, IEnumerable<string>? fallbackPaths)
     {
         if (!string.IsNullOrWhiteSpace(configuredPath))
         {
             var full = Path.GetFullPath(configuredPath.Trim());
             return IsSupportedExecutable(full) ? full : null;
         }
-        var pathVariable = Environment.GetEnvironmentVariable("PATH") ?? "";
-        foreach (var rawDirectory in pathVariable.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+        foreach (var rawDirectory in (pathVariable ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
         {
             var directory = rawDirectory.Trim().Trim('"');
             if (directory.Length == 0) continue;
@@ -159,7 +161,33 @@ public sealed class WindowsAiUsageSource : IAiUsageSource
                 catch (ArgumentException) { }
             }
         }
+        if (fallbackPaths is not null)
+        {
+            foreach (var candidate in fallbackPaths)
+            {
+                if (string.IsNullOrWhiteSpace(candidate)) continue;
+                try
+                {
+                    var full = Path.GetFullPath(candidate);
+                    if (IsSupportedExecutable(full)) return full;
+                }
+                catch (ArgumentException) { }
+            }
+        }
         return null;
+    }
+
+    private static IEnumerable<string> DefaultAgyCandidatePaths()
+    {
+        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        if (!string.IsNullOrWhiteSpace(localAppData))
+            yield return Path.Combine(localAppData, "agy", "bin", "agy.exe");
+        var userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        if (!string.IsNullOrWhiteSpace(userProfile))
+        {
+            yield return Path.Combine(userProfile, ".local", "bin", "agy.exe");
+            yield return Path.Combine(userProfile, ".antigravity", "bin", "agy.exe");
+        }
     }
 
     private static bool IsSupportedExecutable(string path)
