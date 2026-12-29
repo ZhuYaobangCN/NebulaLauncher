@@ -40,6 +40,7 @@ internal static class Program
                 AudioSpectrumWidgetChecks.Run(output);
                 AudioSpectrumSkinChecks.Run(output);
                 AiUsageWidgetChecks.Run(output);
+                ExternalPluginChecks.Run(output);
                 SystemStatusHistoryChartChecks.Run(output);
                 WidgetResizeGestureChecks.Run();
                 WidgetInstrumentStyleChecks.Run(output);
@@ -113,6 +114,7 @@ internal static class Program
             WidgetShortcutScopedModelChecks.Run();
             WidgetShortcutInlineChecks.Run(output);
             FrequencySkinAndComponentChecks.Run(output);
+            ExternalPluginChecks.Run(output);
             CheckHotkeyLifecycle();
             CheckScreenFlipFeature();
             CheckScreenLockFeature(output, (ImageBrush)((Grid)window.SnapshotSurface).Background);

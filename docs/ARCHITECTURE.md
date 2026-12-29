@@ -64,6 +64,16 @@ Application 的 `WidgetWindowPolicy` 按组件类型返回 `WidgetWindowPresenta
 
 置顶组件按住 Ctrl + Alt 临时解除穿透，按钮保持正常点击语义；非按钮区域经过移动阈值后才开始拖动，不把点击吞成移动。桌面组件无需修饰键即可操作。参数页打开后独立持有交互状态，松开组合键或失焦不会清除编辑器，只有保存、取消、Esc 或既有隐藏／锁定／退出清理才释放；关闭参数页后恢复该类型原来的层级与穿透。管理卡片只保留开关和快捷键配置，不增加独立调整模式。穿透、挂载及参数交互是会话状态，不写入设置，不改变计时及已存比例、位置；原生调用与修饰键状态在自动化验证中使用替身。
 
+## 外部热加载插件引擎
+
+为在不重装、不重新编译主程序的前提下支持用户扩展，Core (`NebulaLauncher.Core.Plugins`) 定义声明式清单模型（`ExternalPluginManifest`、`ExternalPluginPermissions`、`ExternalPluginSettingField`、`ExternalPluginInstanceState`）与静态校验器 `ExternalPluginValidator`，支持 `Desktop` 与 `Floating` 两种层级及 `Text`/`Integer`/`Boolean`/`Select`/`Secret` 五种参数类型；持久化状态存入 `LauncherSettings.ExternalPlugins`（沿用 schema 1 JSON，无需数据库迁移）。
+
+Application (`NebulaLauncher.Application.Plugins`) 提供 `IExternalPluginStore`、`IExternalPluginRuntime` 与串行控制器 `ExternalPluginController`，管理磁盘发现、导入预览、SHA-256 权限指纹校验、状态保存回滚、`ReplacesBuiltIn` 替代识别与热重载版本号 `ScriptReloadVersion`。
+
+Infrastructure.Windows (`NebulaLauncher.Infrastructure.Windows.Plugins`) 实现 `WindowsExternalPluginStore`（本地 `%LOCALAPPDATA%\NebulaLauncher\plugins\<id>\` 安全发现、防路径穿越与重解析点 `.zip`/目录导入与卸载）以及 `LuaExternalPluginRuntime`（每次执行重新读取磁盘 `plugin.lua` 并在受限 MoonSharp 沙箱运行：仅开放 Basic/Math/String/Table，禁 `os`/`io`/`load`/`require`/CLR，设指令预算；仅在权限指纹匹配已确认值后开放显式 `permissions.https` 白名单请求与 `permissions.cli` 参数白名单执行；`{{secret:<key>}}` 由 C# 宿主经 `ISecretProtector` 解密并直接注入请求头，Lua 永远接触不到明文密钥）。
+
+App (`NebulaLauncher.App.Plugins`) 提供通用声明式 HUD 卡片 `ExternalPluginWidgetFace`、按清单自动生成表单并带「重载脚本」按钮的 `ExternalPluginParameterControl`、复用既有桌面投影与置顶穿透的 `ExternalPluginWidgetWindow`，以及零闲置开销的 `LazyExternalPluginRuntime`（零外部插件启用时不创建宿主与 Lua 运行时，全部关闭或卸载时立即释放）。`WidgetLibraryControl` 顶部集中展示「外部插件（免重装热装配）」操作栏，并在已安装替代插件且旧内置项未开启时自动隐藏重复的旧内置卡片。首个官方外部插件包为仓库 [`plugins/ai-usage/`](../plugins/ai-usage/)（Gemini 配额 + DeepSeek 余额），详见[外部热加载插件指南](PLUGINS.md)。
+
 ## 源码与构建配置
 
 | 文件或目录 | 职责 |
@@ -81,7 +91,7 @@ Application 的 `WidgetWindowPolicy` 按组件类型返回 `WidgetWindowPresenta
 | `.gitignore` | 排除构建输出、缓存、数据库、备份和本地维护文件。 |
 | `scripts/`、`docs/` | 构建与运行入口及项目文档。 |
 
-候选版本号 `0.1.0-beta.5` 由 App 项目文件声明，构建元数据附当前源码提交，应用启动时不读取 Git 历史。`scripts/publish-release.ps1` 从 `Release-win-x64.pubxml` 同时向还原和发布传递属性，使用绝对 `work/release-build/` 隔离中间产物，每次生成新的本地候选与哈希清单；不运行应用、不生成安装器或上传产物。主应用采用依赖系统运行时的多文件发布，维护工具采用依赖系统运行时的单文件发布；均要求 x64 .NET 10 桌面运行时至少 10.0.14，`LatestPatch` 允许更新的 10.0 补丁，不裁剪或使用 AOT。原生安装器在调用任何维护工具前检测并按需下载、校验和安装运行时；取消或失败不替换应用文件。发行步骤见[发行指南](RELEASING.md)。
+候选版本号 `0.1.0-beta.6` 由 `Directory.Build.props` 与 App 项目文件声明，构建元数据附当前源码提交，应用启动时不读取 Git 历史。`scripts/publish-release.ps1` 从 `Release-win-x64.pubxml` 同时向还原和发布传递属性，使用绝对 `work/release-build/` 隔离中间产物，每次生成新的本地候选与哈希清单；不运行应用、不生成安装器或上传产物。主应用采用依赖系统运行时的多文件发布，维护工具采用依赖系统运行时的单文件发布；均要求 x64 .NET 10 桌面运行时至少 10.0.14，`LatestPatch` 允许更新的 10.0 补丁，不裁剪或使用 AOT。原生安装器在调用任何维护工具前检测并按需下载、校验和安装运行时；取消或失败不替换应用文件。发行步骤见[发行指南](RELEASING.md)。
 
 `scripts/build-installer.ps1` 复核应用清单，独立发布版本一致的单文件 Maintenance，并使用签名核验通过的 Inno Setup 7.1.0 编译器生成 Windows 11 x64 安装器。安装器清单记录编译器、输入定义、维护工具和产物的 SHA256，注明未签名、未进行干净环境验证；构建不执行实际安装或卸载。安装器采用稳定产品身份，显示 beta 版本与数值升级比较版本分开，拒绝降级；安装文件提权，主应用保留 `asInvoker`。
 

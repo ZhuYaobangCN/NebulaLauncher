@@ -20,8 +20,11 @@ using NebulaLauncher.Application.Input;
 using NebulaLauncher.Application.Lifecycle;
 using NebulaLauncher.Infrastructure.Windows.Maintenance;
 using NebulaLauncher.Application.Widgets;
+using NebulaLauncher.Application.Plugins;
 using NebulaLauncher.Infrastructure.Windows.Widgets;
+using NebulaLauncher.Infrastructure.Windows.Plugins;
 using NebulaLauncher.App.Widgets;
+using NebulaLauncher.App.Plugins;
 using Forms = System.Windows.Forms;
 
 namespace NebulaLauncher.App;
@@ -40,6 +43,8 @@ public partial class App : System.Windows.Application
     private MainWindow? _window;
     private DesktopWidgetController? _widgets;
     private LazyDesktopWidgetRuntime? _widgetRuntime;
+    private ExternalPluginController? _externalPlugins;
+    private LazyExternalPluginRuntime? _externalPluginRuntime;
     private bool _widgetLockPending;
     private ShellStaWorker? _shellWorker;
     private ScreenFlipFeature? _screenFlip;
@@ -210,7 +215,12 @@ public partial class App : System.Windows.Application
             var widgetScripts = new LazyWidgetScriptEngine();
             _widgets = new DesktopWidgetController(settings.Widgets ?? [],
                 entries => SaveSettingsPatchAsync(current => current with { Widgets = entries }), widgetScripts);
-            _window.ConfigureWidgets(_widgets, (kind, enabled) => SetDesktopWidgetEnabledAsync(viewModel, kind, enabled));
+            IExternalPluginStore externalPluginStore = isDemo
+                ? new InMemoryExternalPluginStore()
+                : new WindowsExternalPluginStore(dataRoot);
+            _externalPlugins = new ExternalPluginController(externalPluginStore, settings.ExternalPlugins ?? [],
+                entries => SaveSettingsPatchAsync(current => current with { ExternalPlugins = entries }));
+            _window.ConfigureWidgets(_widgets, (kind, enabled) => SetDesktopWidgetEnabledAsync(viewModel, kind, enabled), _externalPlugins);
             _widgetRuntime = new LazyDesktopWidgetRuntime(
                 _widgets,
                 () =>
@@ -227,6 +237,23 @@ public partial class App : System.Windows.Application
                     _tray?.ShowBalloonTip(4000, "桌面小组件", message, Forms.ToolTipIcon.Warning);
                 });
             _widgetRuntime.SetSuppressed(true);
+            _externalPluginRuntime = new LazyExternalPluginRuntime(
+                _externalPlugins,
+                () =>
+                {
+                    IExternalPluginRuntime runtime = isDemo
+                        ? new UnavailableExternalPluginRuntime()
+                        : new LuaExternalPluginRuntime(secretProtector);
+                    var host = new ExternalPluginDesktopHost(_externalPlugins, runtime, isDemo ? null : secretProtector);
+                    return (host, runtime);
+                },
+                message =>
+                {
+                    viewModel.Status = message;
+                    _tray?.ShowBalloonTip(4000, "外部插件", message, Forms.ToolTipIcon.Warning);
+                });
+            _externalPluginRuntime.SetSuppressed(true);
+            _externalPlugins.Changed += (_, _) => SynchronizeExternalPluginRuntime();
             _window.IsVisibleChanged += (_, _) => RefreshWidgetVisibility();
             _window.OpenClashAction = ClashVergeClientOpener.Open;
             _window.SelectTaskbarEntryAction = path => WindowsTaskbarEntrySelector.Select(path);
@@ -387,6 +414,7 @@ public partial class App : System.Windows.Application
             {
                 _widgetLockPending = true;
                 _widgetRuntime?.SetSuppressed(true);
+                _externalPluginRuntime?.SetSuppressed(true);
                 Dispatcher.BeginInvoke(new Action(() => { _widgetLockPending = false; RefreshWidgetVisibility(); }));
                 Interlocked.Increment(ref _instanceActivationEpoch);
                 _instanceActivation.TryConsumePendingActivation();
@@ -461,6 +489,7 @@ public partial class App : System.Windows.Application
                 async cancellation =>
                 {
                     await _widgets.FlushAsync().WaitAsync(cancellation);
+                    if (_externalPlugins is not null) await _externalPlugins.FlushAsync().WaitAsync(cancellation);
                     await viewModel.FlushAppearanceAsync().WaitAsync(cancellation);
                     await settingsSaveGate.WaitAsync(cancellation);
                     settingsSaveGate.Release();
@@ -526,6 +555,7 @@ public partial class App : System.Windows.Application
             var activationPending = _instanceActivation.TryConsumePendingActivation();
             if (!isBackground || activationPending) _window.OpenOverlay();
             _widgetRuntime.Start();
+            _externalPluginRuntime.Start();
             RefreshWidgetVisibility();
             if (!isDemo) viewModel.Status = initialStatus;
             if (_shortcutBindings.WidgetHotkeyError is { } widgetHotkeyError)
@@ -551,6 +581,7 @@ public partial class App : System.Windows.Application
     protected override void OnExit(ExitEventArgs e)
     {
         _inputShuttingDown = true;
+        _externalPluginRuntime?.Dispose();
         _widgetRuntime?.Dispose();
         _shortcutBindings?.Dispose();
         _instanceShutdown?.Dispose();
@@ -584,8 +615,24 @@ public partial class App : System.Windows.Application
         RefreshWidgetVisibility();
     }
 
-    private void RefreshWidgetVisibility() =>
-        _widgetRuntime?.SetSuppressed(!_startupReady || _inputShuttingDown || _widgetLockPending || _window?.IsVisible == true || _screenLock?.IsBlocking == true);
+    private void SynchronizeExternalPluginRuntime()
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.BeginInvoke(new Action(SynchronizeExternalPluginRuntime));
+            return;
+        }
+        if (_externalPlugins?.IsSaving != false || !_startupReady || _inputShuttingDown) return;
+        _externalPluginRuntime?.Synchronize();
+        RefreshWidgetVisibility();
+    }
+
+    private void RefreshWidgetVisibility()
+    {
+        var suppressed = !_startupReady || _inputShuttingDown || _widgetLockPending || _window?.IsVisible == true || _screenLock?.IsBlocking == true;
+        _widgetRuntime?.SetSuppressed(suppressed);
+        _externalPluginRuntime?.SetSuppressed(suppressed);
+    }
 
     private bool CanInvokeDesktopWidgetShortcut(MainViewModel model) =>
         _startupReady && !_inputShuttingDown && !_widgetLockPending && _screenLock?.IsBlocking != true &&

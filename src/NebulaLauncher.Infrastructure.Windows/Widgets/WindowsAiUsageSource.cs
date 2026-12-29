@@ -190,7 +190,7 @@ public sealed class WindowsAiUsageSource : IAiUsageSource
         }
     }
 
-    private static bool IsSupportedExecutable(string path)
+    internal static bool IsSupportedExecutable(string path)
     {
         if (!File.Exists(path)) return false;
         var extension = Path.GetExtension(path);
@@ -218,7 +218,7 @@ public sealed class WindowsAiUsageSource : IAiUsageSource
         return Encoding.UTF8.GetString(memory.ToArray());
     }
 
-    private static async Task<CliCommandResult> RunProcessAsync(string executable, string[] arguments, CancellationToken cancellationToken)
+    internal static async Task<CliCommandResult> RunProcessAsync(string executable, string[] arguments, CancellationToken cancellationToken)
     {
         var startInfo = new ProcessStartInfo
         {

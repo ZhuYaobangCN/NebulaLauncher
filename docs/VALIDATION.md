@@ -1,6 +1,13 @@
 # 验证记录
 
-最近整理：2026-12-29。
+最近整理：2026-12-30。
+
+## 外部热加载插件引擎与 `plugins/ai-usage` 外部插件包
+
+- 2026-12-30 完成零重装外部插件引擎 v1（`ExternalPluginModels`、`ExternalPluginController`、`WindowsExternalPluginStore`、`LuaExternalPluginRuntime`、`ExternalPluginWidgetFace`、`ExternalPluginParameterControl`、`ExternalPluginWidgetWindow`、`LazyExternalPluginRuntime` 及「组件装配」外部插件管理栏）并将 AI 额度（Gemini 订阅配额 + DeepSeek API 余额）制作成首个外部插件包 [`plugins/ai-usage/`](../plugins/ai-usage/)，新增指南 `docs/PLUGINS.md`。
+- 离线 Release 验证：14 个 PowerShell 5.1 UTF-8 BOM 脚本解析通过；七项目 Release 离线构建 0 警告 0 错误；进程内 xUnit 执行器运行 **1427/1427** 项单元测试全部通过（0 失败、0 跳过，含新增 5 组 `ExternalPluginTests` 覆盖清单校验、SHA-256 权限指纹、ZIP/防穿越导入卸载、Lua 沙箱/指令预算/白名单拒绝/DPAPI 密钥隔离/磁盘热重载、以及 `plugins/ai-usage/` 实测格式解析）；完整 `DesktopChecks` 全部 PASS（含新增 `ExternalPluginChecks` 验证 `LazyExternalPluginRuntime` 懒加载与卸载、自动隐藏被替代的旧内置卡片、声明式 HUD 渲染与自动生成设置页），并人工审阅了 `external-plugin-library.png`、`external-plugin-ai-usage-face.png`、`external-plugin-ai-usage-settings.png` 离屏截图（根据审阅结果将外部插件管理区置顶至「组件装配」首屏）。
+- 实机受控探针验证：在隔离目录用 `WindowsExternalPluginStore` 导入 `plugins/ai-usage/` 并调用生产版 `LuaExternalPluginRuntime` 实跑本机已登录的官方 Antigravity CLI `C:\Users\etermory\AppData\Local\agy\bin\agy.exe`（v1.6.5），确认无错误解析 `command.data.groups` 并正确输出 Gemini 5h/周剩余配额与重置倒计时（`primary=0% | secondary=周剩余 93% | badge=4h 9m 后重置 | warning=True`）及 DeepSeek 未配置提示，未改动运行中的 `%LOCALAPPDATA%\NebulaLauncher\launcher.db`。
+- 边界说明：实机覆盖安装 `0.1.0-beta.6` 后在桌面启用 `ai-usage` 外部插件并填写 DeepSeek API Key 进行联网查询与跨重启持久化仍待用户实机体验确认。
 
 ## 高频优先排布、多套预设皮肤与轻盈组件装配架构
 

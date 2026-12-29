@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using NebulaLauncher.Core.Appearance;
 using NebulaLauncher.Core.Interaction;
+using NebulaLauncher.Core.Plugins;
 
 namespace NebulaLauncher.Core.Models;
 
@@ -80,6 +81,7 @@ public sealed record LauncherSettings
     public IReadOnlyDictionary<string, ApplicationUsageRecord> ApplicationUsage { get; init; } =
         new Dictionary<string, ApplicationUsageRecord>(StringComparer.Ordinal);
     public IReadOnlyList<DesktopWidget> Widgets { get; init; } = [];
+    public IReadOnlyList<ExternalPluginInstanceState> ExternalPlugins { get; init; } = [];
     public LauncherComponentSettings Components { get; init; } = new();
     public bool CenterCursorOnOpen { get; init; } = true;
     public LayoutOptions Layout { get; init; } = new();

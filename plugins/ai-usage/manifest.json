@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-usage",
+  "name": "AI 额度监控",
+  "version": "1.0.0",
+  "description": "定期查询 Antigravity Gemini 订阅配额（agy usage --json）与 DeepSeek API 余额，无需重装主程序即可热更新。",
+  "author": "EterMory",
+  "entry": "plugin.lua",
+  "placement": "Desktop",
+  "defaultWidth": 360,
+  "defaultHeight": 230,
+  "refreshIntervalSeconds": 900,
+  "refreshIntervalSettingKey": "refresh_minutes",
+  "replacesBuiltInKind": "AiUsage",
+  "permissions": {
+    "https": [
+      "https://api.deepseek.com/user/balance"
+    ],
+    "cli": [
+      {
+        "id": "agy",
+        "executable": "agy",
+        "pathSettingKey": "agy_path",
+        "allowedArgs": [
+          [ "usage", "--json" ]
+        ]
+      }
+    ]
+  },
+  "settings": [
+    {
+      "key": "refresh_minutes",
+      "type": "Integer",
+      "label": "定时刷新间隔（分钟）",
+      "default": "15",
+      "min": 1,
+      "max": 1440,
+      "description": "默认每 15 分钟刷新一次，也可点击卡片右上角按钮手动立即刷新。"
+    },
+    {
+      "key": "gemini_enabled",
+      "type": "Boolean",
+      "label": "启用 Gemini 配额查询（agy CLI）",
+      "default": "true"
+    },
+    {
+      "key": "agy_path",
+      "type": "Text",
+      "label": "agy 路径（留空自动查找）",
+      "default": "",
+      "description": "留空将自动检查 PATH 与 %LOCALAPPDATA%\\agy\\bin\\agy.exe。"
+    },
+    {
+      "key": "deepseek_enabled",
+      "type": "Boolean",
+      "label": "启用 DeepSeek API 余额查询",
+      "default": "true"
+    },
+    {
+      "key": "deepseek_api_key",
+      "type": "Secret",
+      "label": "DeepSeek API Key",
+      "default": "",
+      "description": "仅通过当前用户 Windows DPAPI 加密保存，脚本无法读取明文，由宿主直接注入 HTTPS 请求头。"
+    }
+  ]
+}
