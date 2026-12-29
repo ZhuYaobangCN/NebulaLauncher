@@ -8,10 +8,13 @@
 
 蜂窝分类启动 · 英文/拼音首字母秒搜 · Win11 风格右键规则 · 轻量桌面小组件
 
-[![Version: 0.1.0-beta.5](https://img.shields.io/badge/Preview-0.1.0--beta.5-27866b?style=for-the-badge)](docs/releases/0.1.0-beta.5.md)
+[![Version: 0.1.0-beta.5](https://img.shields.io/badge/Preview-0.1.0--beta.5-27866b?style=for-the-badge)](https://github.com/ZhuYaobangCN/NebulaLauncher/releases/tag/v0.1.0-beta.5)
+[![CI](https://img.shields.io/github/actions/workflow/status/ZhuYaobangCN/NebulaLauncher/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/ZhuYaobangCN/NebulaLauncher/actions/workflows/ci.yml)
 ![Windows 11 x64](https://img.shields.io/badge/Windows-11%20x64-4385be?style=for-the-badge)
 ![.NET 10 / WPF](https://img.shields.io/badge/.NET-10%20%2F%20WPF-7057b8?style=for-the-badge)
 [![License: MIT](https://img.shields.io/badge/License-MIT-27866b?style=for-the-badge)](LICENSE)
+
+<sub><b>English Summary:</b> Nebula Launcher is an open-source, local-first, zero-telemetry Windows 11 x64 honeycomb application launcher & lightweight desktop widget suite (.NET 10 / WPF / MIT). Download the latest Beta installer from <a href="https://github.com/ZhuYaobangCN/NebulaLauncher/releases">GitHub Releases</a> · Read our <a href="docs/CODE_SIGNING_POLICY.md">Code signing policy</a>.</sub>
 
 [这是用来做什么的](#这是用来做什么的) · [30 秒上手指南](#30-秒上手怎么用) · [核心功能](#核心功能一览) · [安装与运行](#安装与从源码运行) · [使用指南](docs/USER_GUIDE.md) · [代码签名与隐私](docs/CODE_SIGNING_POLICY.md)
 

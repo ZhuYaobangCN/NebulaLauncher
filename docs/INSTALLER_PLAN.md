@@ -1,6 +1,6 @@
 # 首版安装器方案
 
-更新：2026-12-25。默认发行改为不捆绑运行时的小体积安装器，构建步骤见[发行指南](RELEASING.md)。当前为本地、未签名候选，尚未对外发布。旧自包含候选的虚拟机记录单独保留，不代表新的运行时补装流程已完成实机验收；具体范围见[验证记录](VALIDATION.md)。
+更新：2026-12-29。默认发行采用不捆绑运行时的小体积安装器，构建步骤见[发行指南](RELEASING.md)。当前已作为未签名的公开 GitHub Pre-release（`v0.1.0-beta.5`）发布，待 SignPath Foundation 开源签名审批通过后切换签名发布。旧自包含候选的虚拟机记录单独保留，不代表新的运行时补装流程已完成实机验收；具体范围见[验证记录](VALIDATION.md)。
 
 ## 已确认的发行要求
 
@@ -45,7 +45,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-release.ps
 
 [发布脚本](../scripts/publish-release.ps1)使用 [Release-win-x64 配置](../src/NebulaLauncher.App/Properties/PublishProfiles/Release-win-x64.pubxml)，按四个源码项目的 `packages.release.lock.json` 还原独立 RID 依赖图。每次输出到新的 `outputs/releases/0.1.0-beta.5-win-x64/<时间戳-GUID>/application/`，候选清单 `manifest.json` 位于其父目录，中间构建隔离在 `work/release-build/`。只有本地包源 `work/nuget/feed` 已准备好所需依赖时才使用 `-Offline`。
 
-脚本不运行应用、不创建安装器或上传产物。`Release` 是构建配置，候选目录用于后续核对与安装器输入；项目源码与原创程序图标采用 [MIT 许可证](../LICENSE)，第三方内容保留各自声明。本轮不核查内置壁纸再分发授权，来源说明保持。
+脚本不运行应用、不创建安装器或上传产物。`Release` 是构建配置，候选目录用于后续核对与安装器输入；项目源码、原创程序图标与默认深空星云壁纸采用 [MIT 许可证](../LICENSE)，第三方内容保留各自声明。
 
 ## 安装器构建入口
 
@@ -98,4 +98,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-installer.ps
 | Windows Sandbox | 一次性候选启动或安装检查；关闭后软件、文件和状态全部丢弃，不作为需要保留多轮状态的测试环境。 |
 | 真实 Windows 机器与显示器 | 热键、焦点、实际输入锁定与释放、屏幕翻转及驱动、多显示器和混合 DPI；虚拟环境结果不能代替这些验证。 |
 
-快照用于恢复已知测试状态，说明见[微软虚拟机检查点文档](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/checkpoints)。Sandbox 的关闭清理行为与支持条件见[微软 Windows Sandbox 文档](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/)。已有部分安装及卸载检查不代表完整生命周期或新候选验收完成；自动更新尚未实现。项目采用 [MIT 许可证](../LICENSE)，最终候选须包含该文本及对应第三方声明。本轮不核查内置壁纸授权，资源来源说明保持。
+快照用于恢复已知测试状态，说明见[微软虚拟机检查点文档](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/checkpoints)。Sandbox 的关闭清理行为与支持条件见[微软 Windows Sandbox 文档](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/)。已有部分安装及卸载检查不代表完整生命周期或新候选验收完成；自动更新尚未实现。项目源码、原创图标与默认深空星云壁纸采用 [MIT 许可证](../LICENSE)，发行包附带该文本及对应第三方声明。

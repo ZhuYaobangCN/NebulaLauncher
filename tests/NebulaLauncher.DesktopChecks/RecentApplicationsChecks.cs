@@ -258,9 +258,12 @@ internal static class RecentApplicationsChecks
         fixture.Model.ToggleEditing(); fixture.Model.Hide();
         Require(!Complete(fixture.Window.TryActivateRecentByKeyAsync(Key.NumPad1, ModifierKeys.None, false)) && fixture.Launcher.Opened.Count == 0,
             "Hidden launcher accepted recent application activation.");
-        using var animated = new Fixture(new() { Layout = new() { AnimationMilliseconds = 2000 } }, animationsEnabled: true);
-        Require(!Complete(animated.Window.TryActivateRecentByKeyAsync(Key.D1, ModifierKeys.None, false)) && animated.Launcher.Opened.Count == 0,
-            "Recent digit activated while the category scene was expanding.");
+        if (SystemParameters.ClientAreaAnimation)
+        {
+            using var animated = new Fixture(new() { Layout = new() { AnimationMilliseconds = 2000 } }, animationsEnabled: true);
+            Require(!Complete(animated.Window.TryActivateRecentByKeyAsync(Key.D1, ModifierKeys.None, false)) && animated.Launcher.Opened.Count == 0,
+                "Recent digit activated while the category scene was expanding.");
+        }
     }
 
     private static void CheckEmptyAndDemo(string output)
