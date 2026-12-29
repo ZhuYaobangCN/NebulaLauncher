@@ -16,7 +16,7 @@ public sealed partial class MainViewModel
     public bool CanRedoLayout => CanChangeHistory && (IsEditing || IsSettingsOpen) && _layoutHistory.Redo is not null;
     public string UndoLayoutLabel => _layoutHistory.Undo is { } entry ? "撤销 · " + entry.Description : "撤销";
     public string RedoLayoutLabel => _layoutHistory.Redo is { } entry ? "重做 · " + entry.Description : "重做";
-    public string ResetLayoutLabel => IsCategoryExpanded ? "恢复本分类默认位置" : "恢复分类默认位置";
+    public string ResetLayoutLabel => IsCategoryExpanded ? "恢复本分类高频自动排布" : "恢复分类默认位置";
     public bool CanResetLayout => CanChangeHistory && (IsEditing || IsSettingsOpen) && Session.Stage != LauncherStage.Search && ResetPositionRows().Length > 0;
 
     private UserCustomization[] ResetPositionRows() => _positions.Values.Where(p => p.Position is not null &&

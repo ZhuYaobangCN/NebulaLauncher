@@ -7,6 +7,9 @@ public static class WindowsDefaults
 {
     public static LauncherSettings CreateSettings() => new()
     {
+        ScreenFlipEnabled = false,
+        ScreenLockEnabled = false,
+        Components = LauncherComponentSettings.LightweightDefaults,
         Sources = new[]
         {
             new ApplicationSource("start-menu-user", "个人开始菜单", Environment.GetFolderPath(Environment.SpecialFolder.Programs), "installed"),

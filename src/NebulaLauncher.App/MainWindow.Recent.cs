@@ -70,7 +70,8 @@ public partial class MainWindow
             }
             // This presentation has no saved scene coordinates and never enters layout dragging.
             var face = entry.Tile with { Placement = new(entry.Id, new(radius, radius), radius) };
-            var button = new HexTileButton(face, _animationsEnabled, _viewModel.ApplicationIconScalePercent)
+            var button = new HexTileButton(face, _animationsEnabled, _viewModel.ApplicationIconScalePercent,
+                _viewModel.ActiveSkin.Palette)
             {
                 Tag = entry.Tile, Focusable = false, VerticalAlignment = VerticalAlignment.Top,
                 HorizontalAlignment = HorizontalAlignment.Center

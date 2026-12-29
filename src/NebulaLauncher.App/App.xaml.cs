@@ -39,16 +39,15 @@ public partial class App : System.Windows.Application
     private System.Drawing.Icon? _trayIcon;
     private MainWindow? _window;
     private DesktopWidgetController? _widgets;
-    private WidgetDesktopHost? _widgetHost;
-    private IAiUsageSource? _aiUsageSource;
+    private LazyDesktopWidgetRuntime? _widgetRuntime;
     private bool _widgetLockPending;
     private ShellStaWorker? _shellWorker;
     private ScreenFlipFeature? _screenFlip;
     private ScreenLockFeature? _screenLock;
     private ISystemSessionMonitor? _systemSession;
     private ScreenLockDiagnosticWriter? _lockDiagnostics;
-    private MihomoNetworkEnvironment? _networkEnvironment;
-    private WindowsForegroundMonitor? _foregroundMonitor;
+    private LazyNetworkEnvironment? _networkEnvironment;
+    private ForegroundInputModule? _foregroundInput;
     private bool _inputShuttingDown;
     private WindowsApplicationRuntime? _applicationRuntime;
     private SourceSyncFeature? _sourceSync;
@@ -171,8 +170,9 @@ public partial class App : System.Windows.Application
                 settings = settings with { CenterCursorOnOpen = false };
             IReadOnlyList<UserCustomization> customizations = store is null ? [] : await store.LoadCustomizationsAsync();
             var secretProtector = new WindowsSecretProtector();
+            var initialComponents = settings.Components ?? new LauncherComponentSettings();
             INetworkEnvironment networkEnvironment = isDemo ? new UnavailableNetworkEnvironment() :
-                _networkEnvironment = new MihomoNetworkEnvironment(secretProtector);
+                _networkEnvironment = new LazyNetworkEnvironment(() => new MihomoNetworkEnvironment(secretProtector), initialComponents.NetworkRulesEnabled);
             var inputMethods = new WindowsInputMethods();
             if (_shellWorker is not null) _applicationRuntime = new WindowsApplicationRuntime(_shellWorker, Path.Combine(dataRoot, "launches"));
             var viewModel = new MainViewModel(catalog, settings, new HoneycombLayoutEngine(), new ShellApplicationLauncher(), isDemo,
@@ -207,20 +207,26 @@ public partial class App : System.Windows.Application
                 catch (ArgumentException exception) { viewModel.SetAutoStartUnavailable(exception.Message); }
             }
             _window = new MainWindow(viewModel, new WindowsPointerController(), icons: icons, inputMethods: inputMethods);
-            var widgetScripts = new LuaWidgetScriptEngine();
+            var widgetScripts = new LazyWidgetScriptEngine();
             _widgets = new DesktopWidgetController(settings.Widgets ?? [],
                 entries => SaveSettingsPatchAsync(current => current with { Widgets = entries }), widgetScripts);
             _window.ConfigureWidgets(_widgets, (kind, enabled) => SetDesktopWidgetEnabledAsync(viewModel, kind, enabled));
-            _aiUsageSource = isDemo ? new UnavailableAiUsageSource() : new WindowsAiUsageSource(secretProtector);
-            _widgetHost = new WidgetDesktopHost(_widgets, new WindowsSystemStatusSource(), widgetScripts,
-                () => new WindowsAudioSpectrumSource(), widgetScripts,
-                _aiUsageSource, widgetScripts, isDemo ? null : secretProtector);
-            _widgetHost.Failed += message =>
-            {
-                viewModel.Status = message;
-                _tray?.ShowBalloonTip(4000, "桌面小组件", message, Forms.ToolTipIcon.Warning);
-            };
-            _widgetHost.SetSuppressed(true);
+            _widgetRuntime = new LazyDesktopWidgetRuntime(
+                _widgets,
+                () =>
+                {
+                    var aiUsage = isDemo ? (IAiUsageSource)new UnavailableAiUsageSource() : new WindowsAiUsageSource(secretProtector);
+                    var host = new WidgetDesktopHost(_widgets, new WindowsSystemStatusSource(), widgetScripts,
+                        () => new WindowsAudioSpectrumSource(), widgetScripts,
+                        aiUsage, widgetScripts, isDemo ? null : secretProtector);
+                    return (host, aiUsage as IDisposable);
+                },
+                message =>
+                {
+                    viewModel.Status = message;
+                    _tray?.ShowBalloonTip(4000, "桌面小组件", message, Forms.ToolTipIcon.Warning);
+                });
+            _widgetRuntime.SetSuppressed(true);
             _window.IsVisibleChanged += (_, _) => RefreshWidgetVisibility();
             _window.OpenClashAction = ClashVergeClientOpener.Open;
             _window.SelectTaskbarEntryAction = path => WindowsTaskbarEntrySelector.Select(path);
@@ -247,6 +253,7 @@ public partial class App : System.Windows.Application
                     await SaveSettingsPatchAsync(current => current with { TransparencyPercent = percent });
                 };
                 viewModel.SaveWallpaperAsync = path => SaveSettingsPatchAsync(current => current with { CustomWallpaperPath = path });
+                viewModel.SaveSkinAsync = skinId => SaveSettingsPatchAsync(current => current with { SkinId = skinId });
                 viewModel.SaveApplicationSizingAsync = (diameter, iconScale) => SaveSettingsPatchAsync(current => current with
                 {
                     Layout = current.Layout with { ApplicationRadius = diameter / 2, ApplicationIconScalePercent = iconScale }
@@ -257,6 +264,15 @@ public partial class App : System.Windows.Application
                 };
                 viewModel.SaveMediaLibrary = entries => SaveSettingsPatchAsync(current => current with { MediaLibrary = entries, MediaLibraryInitialized = true });
                 viewModel.SaveRecentApplications = entries => SaveSettingsPatchAsync(current => current with { RecentApplicationIds = entries });
+                viewModel.SaveActivationHistory = (entries, usage) => SaveSettingsPatchAsync(current => current with
+                {
+                    RecentApplicationIds = entries,
+                    ApplicationUsage = usage
+                });
+                viewModel.SaveOptionalComponent = (component, enabled) => SaveSettingsPatchAsync(current => current with
+                {
+                    Components = (current.Components ?? new LauncherComponentSettings()).WithEnabled(component, enabled)
+                });
                 viewModel.SaveAuxiliaryFeature = (feature, enabled) => SaveSettingsPatchAsync(current => feature switch
                 {
                     AuxiliaryFeature.ScreenFlip => current with { ScreenFlipEnabled = enabled },
@@ -336,7 +352,11 @@ public partial class App : System.Windows.Application
             _shortcutBindings.SystemStatusWidgetPressed += () => RevealDesktopWidget(viewModel, DesktopWidgetKind.SystemStatus);
             _shortcutBindings.AudioSpectrumWidgetPressed += () => RevealDesktopWidget(viewModel, DesktopWidgetKind.AudioSpectrum);
             _shortcutBindings.AiUsageWidgetPressed += () => RevealDesktopWidget(viewModel, DesktopWidgetKind.AiUsage);
-            _widgets.Changed += (_, _) => SynchronizeDesktopWidgetHotkeys(viewModel);
+            _widgets.Changed += (_, _) =>
+            {
+                SynchronizeDesktopWidgetHotkeys(viewModel);
+                SynchronizeDesktopWidgetRuntime();
+            };
             viewModel.ApplyShortcutBindings = _shortcutBindings.TryApply;
             viewModel.OpenShortcutUpdateScope = _shortcutBindings.BeginUpdate;
             viewModel.ApplyAuxiliaryFeature = (feature, enabled) =>
@@ -347,10 +367,26 @@ public partial class App : System.Windows.Application
                     : _shortcutBindings.TrySetScreenLockEnabled(enabled, out switchError);
                 return new(changed, feature == AuxiliaryFeature.ScreenFlip ? _screenFlip.IsEnabled : _screenLock.IsEnabled, switchError);
             };
+            viewModel.ApplyOptionalComponent = (component, enabled) =>
+            {
+                if (isDemo) return new(true, enabled);
+                if (component == OptionalLauncherComponent.NetworkRules)
+                {
+                    _networkEnvironment?.SetEnabled(enabled);
+                    return new(true, _networkEnvironment?.IsEnabled == true);
+                }
+                if (component == OptionalLauncherComponent.InputMethodRules)
+                {
+                    if (_foregroundInput is null) return new(false, false, "前台输入法模块尚未就绪。");
+                    var ok = _foregroundInput.TrySetEnabled(enabled, out var inputError);
+                    return new(ok, _foregroundInput.IsEnabled, inputError);
+                }
+                return new(false, false, "不支持的可选组件。");
+            };
             _screenLock.Locking += () =>
             {
                 _widgetLockPending = true;
-                _widgetHost.SetSuppressed(true);
+                _widgetRuntime?.SetSuppressed(true);
                 Dispatcher.BeginInvoke(new Action(() => { _widgetLockPending = false; RefreshWidgetVisibility(); }));
                 Interlocked.Increment(ref _instanceActivationEpoch);
                 _instanceActivation.TryConsumePendingActivation();
@@ -361,29 +397,22 @@ public partial class App : System.Windows.Application
             _window.ScreenLocked = () => _inputShuttingDown || _screenLock.IsBlocking;
             if (!isDemo)
             {
-                var applicationInput = new ApplicationInputService(inputMethods);
-                applicationInput.SetBindings(viewModel.InputBindings);
-                applicationInput.Failed += message =>
-                {
-                    viewModel.Status = message;
-                    _tray?.ShowBalloonTip(3000, "应用输入法", message, Forms.ToolTipIcon.Warning);
-                };
-                _foregroundMonitor = new WindowsForegroundMonitor();
-                void ApplyCurrentInput()
-                {
-                    if (_inputShuttingDown || _screenLock.IsBlocking || viewModel.Session.Stage != Core.Interaction.LauncherStage.Hidden) return;
-                    if (_foregroundMonitor.Current is { } current) applicationInput.Enter(current);
-                }
-                _foregroundMonitor.Changed += foreground => Dispatcher.BeginInvoke(new Action(() =>
-                {
-                    if (_foregroundMonitor?.Current?.WindowToken == foreground.WindowToken) ApplyCurrentInput();
-                }));
-                viewModel.InputBindingsChanged += (_, _) => { applicationInput.SetBindings(viewModel.InputBindings); ApplyCurrentInput(); };
-                viewModel.HideRequested += (_, _) => { applicationInput.LeavingLauncher(); Dispatcher.BeginInvoke(new Action(ApplyCurrentInput)); };
-                applicationInput.Suspend(_screenLock.IsBlocking);
-                _screenLock.Completed += result => { applicationInput.Suspend(_screenLock.IsBlocking); if (!_screenLock.IsBlocking) ApplyCurrentInput(); };
-                try { _foregroundMonitor.Start(); }
-                catch (Exception) { viewModel.Status = "无法监听前台应用，固定输入法暂不可用。"; }
+                _foregroundInput = new ForegroundInputModule(
+                    inputMethods,
+                    Dispatcher,
+                    () => !_inputShuttingDown && !_screenLock.IsBlocking && viewModel.Session.Stage == Core.Interaction.LauncherStage.Hidden,
+                    message =>
+                    {
+                        viewModel.Status = message;
+                        _tray?.ShowBalloonTip(3000, "应用输入法", message, Forms.ToolTipIcon.Warning);
+                    });
+                _foregroundInput.SetBindings(viewModel.InputBindings);
+                _foregroundInput.Suspend(_screenLock.IsBlocking);
+                viewModel.InputBindingsChanged += (_, _) => _foregroundInput.SetBindings(viewModel.InputBindings);
+                viewModel.HideRequested += (_, _) => _foregroundInput.LeavingLauncher();
+                _screenLock.Completed += _ => _foregroundInput.Suspend(_screenLock.IsBlocking);
+                if (initialComponents.InputMethodRulesEnabled && !_foregroundInput.TrySetEnabled(true, out var inputStartError))
+                    viewModel.Status = inputStartError ?? "无法监听前台应用，固定输入法暂不可用。";
             }
             var menu = new Forms.ContextMenuStrip();
             var openItem = menu.Items.Add("打开星云启动器", null, (_, _) => _window.OpenOverlay());
@@ -496,7 +525,7 @@ public partial class App : System.Windows.Application
             _startupReady = true;
             var activationPending = _instanceActivation.TryConsumePendingActivation();
             if (!isBackground || activationPending) _window.OpenOverlay();
-            _widgetHost.Start();
+            _widgetRuntime.Start();
             RefreshWidgetVisibility();
             if (!isDemo) viewModel.Status = initialStatus;
             if (_shortcutBindings.WidgetHotkeyError is { } widgetHotkeyError)
@@ -522,15 +551,14 @@ public partial class App : System.Windows.Application
     protected override void OnExit(ExitEventArgs e)
     {
         _inputShuttingDown = true;
-        _widgetHost?.Dispose();
-        _aiUsageSource?.Dispose();
+        _widgetRuntime?.Dispose();
         _shortcutBindings?.Dispose();
         _instanceShutdown?.Dispose();
         _instanceActivation?.Dispose();
         _sourceSync?.Dispose();
         _screenLock?.Dispose();
         _systemSession?.Dispose();
-        _foregroundMonitor?.Dispose();
+        _foregroundInput?.Dispose();
         _networkEnvironment?.Dispose();
         _screenFlip?.Dispose();
         _hotkey?.Dispose();
@@ -544,19 +572,31 @@ public partial class App : System.Windows.Application
         base.OnExit(e);
     }
 
+    private void SynchronizeDesktopWidgetRuntime()
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.BeginInvoke(new Action(SynchronizeDesktopWidgetRuntime));
+            return;
+        }
+        if (_widgets?.IsSaving != false || !_startupReady || _inputShuttingDown) return;
+        _widgetRuntime?.Synchronize();
+        RefreshWidgetVisibility();
+    }
+
     private void RefreshWidgetVisibility() =>
-        _widgetHost?.SetSuppressed(!_startupReady || _inputShuttingDown || _widgetLockPending || _window?.IsVisible == true || _screenLock?.IsBlocking == true);
+        _widgetRuntime?.SetSuppressed(!_startupReady || _inputShuttingDown || _widgetLockPending || _window?.IsVisible == true || _screenLock?.IsBlocking == true);
 
     private bool CanInvokeDesktopWidgetShortcut(MainViewModel model) =>
         _startupReady && !_inputShuttingDown && !_widgetLockPending && _screenLock?.IsBlocking != true &&
         _shortcutBindings?.IsUpdating != true && !model.IsRecordingShortcut && !model.IsSavingShortcuts &&
-        !model.IsSavingAuxiliaryFeatures && !model.IsSavingLayout && _widgets?.IsSaving != true;
+        !model.IsSavingAuxiliaryFeatures && !model.IsSavingComponents && !model.IsSavingLayout && _widgets?.IsSaving != true;
 
     private void RevealDesktopWidget(MainViewModel model, DesktopWidgetKind kind)
     {
         if (!CanInvokeDesktopWidgetShortcut(model) || _widgets?.ModuleItem(kind)?.IsVisible != true) return;
         model.Hide();
-        _widgetHost?.Reveal(kind);
+        _widgetRuntime?.Reveal(kind);
     }
 
     private async Task<bool> SetDesktopWidgetEnabledAsync(MainViewModel model, DesktopWidgetKind kind, bool enabled)
@@ -566,7 +606,11 @@ public partial class App : System.Windows.Application
         using var scope = _shortcutBindings.BeginUpdate();
         if (!_shortcutBindings.TrySetWidgetEnabled(kind, enabled, out var error))
             throw new InvalidOperationException(error ?? "小组件快捷键无法启用。");
-        if (await _widgets.SetKindEnabledAsync(kind, enabled)) return true;
+        if (await _widgets.SetKindEnabledAsync(kind, enabled))
+        {
+            SynchronizeDesktopWidgetRuntime();
+            return true;
+        }
         if (!_shortcutBindings.TrySetWidgetEnabled(kind, previous, out var rollbackError))
             throw new InvalidOperationException((_widgets.Error ?? "小组件未保存。") + " 快捷键恢复失败：" + rollbackError);
         return false;

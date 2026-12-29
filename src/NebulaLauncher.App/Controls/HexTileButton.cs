@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using NebulaLauncher.App.ViewModels;
 using NebulaLauncher.Application.Contracts;
+using NebulaLauncher.Core.Appearance;
 using Shapes = System.Windows.Shapes;
 
 namespace NebulaLauncher.App.Controls;
@@ -57,8 +58,15 @@ public sealed class HexTileButton : Button
         _iconPresenter.Visibility = Visibility.Visible;
     }
 
-    public HexTileButton(SceneTile tile, bool animationsEnabled = true, double iconScalePercent = 50)
+    public HexTileButton(SceneTile tile, bool animationsEnabled = true, double iconScalePercent = 50,
+        LauncherSkinPalette? skinPalette = null)
     {
+        var palette = skinPalette ?? LauncherSkins.Default.Palette;
+        var tileBase = (Color)ColorConverter.ConvertFromString(palette.TileBase);
+        var tileInner = (Color)ColorConverter.ConvertFromString(palette.TileInnerFrame);
+        var tileSelected = (Color)ColorConverter.ConvertFromString(palette.TileSelectedStroke);
+        var tileText = (Color)ColorConverter.ConvertFromString(palette.TileText);
+        var tileMuted = (Color)ColorConverter.ConvertFromString(palette.Muted);
         _name = tile.Name;
         _isCategory = tile.IsCategory;
         _animationsEnabled = animationsEnabled;
@@ -73,6 +81,11 @@ public sealed class HexTileButton : Button
         ToolTipService.SetShowDuration(this, 10000);
         System.Windows.Automation.AutomationProperties.SetName(this, tile.Name);
         var accent = (Color)ColorConverter.ConvertFromString(tile.Accent);
+        var strokeAccent = palette.IsLight ? Darken(accent, 0.28) : Lighten(accent, 0.34);
+        var hoverStroke = palette.IsLight ? Darken(accent, 0.42) : Lighten(accent, 0.58);
+        var railAccent = palette.IsLight ? Darken(accent, 0.24) : Lighten(accent, 0.42);
+        var railHover = palette.IsLight ? Darken(accent, 0.38) : Lighten(accent, 0.68);
+        var railPressed = palette.IsLight ? Darken(accent, 0.48) : Lighten(accent, 0.78);
         var frame = HexTileFrame.ForDiameter(diameter);
         var geometry = frame.Outline;
         // Clip the entire control so transparent corners cannot capture nearby pointer paths.
@@ -81,20 +94,21 @@ public sealed class HexTileButton : Button
         var shape = new FrameworkElementFactory(typeof(Shapes.Path));
         shape.Name = "Hexagon";
         shape.SetValue(Shapes.Path.DataProperty, geometry);
-        shape.SetValue(Shapes.Shape.FillProperty, Brush(GlassColor(accent, tile.IsCategory ? (byte)88 : (byte)76, tile.IsCategory ? 0.18 : 0.32)));
-        shape.SetValue(Shapes.Shape.StrokeProperty, Brush(WithAlpha(Lighten(accent, 0.34), tile.IsCategory ? (byte)210 : (byte)178)));
+        shape.SetValue(Shapes.Shape.FillProperty, Brush(GlassColor(tileBase, accent,
+            tile.IsCategory ? palette.TileCategoryAlpha : palette.TileAppAlpha, tile.IsCategory ? 0.18 : 0.32)));
+        shape.SetValue(Shapes.Shape.StrokeProperty, Brush(WithAlpha(strokeAccent, tile.IsCategory ? (byte)210 : (byte)178)));
         shape.SetValue(Shapes.Shape.StrokeThicknessProperty, tile.IsCategory ? 1.8 : 1.0);
         grid.AppendChild(shape);
         if (!tile.IsCategory)
         {
             FrameMotion = new HexTileFrameMotion(diameter);
-            AddFramePath(grid, "InnerFrame", frame.InnerFrame, Brush(Color.FromArgb(48, 212, 234, 255)), 0.7);
+            AddFramePath(grid, "InnerFrame", frame.InnerFrame, Brush(tileInner), 0.7);
             var fragments = new FrameworkElementFactory(typeof(Grid)) { Name = "FragmentFrame" };
             fragments.SetValue(IsHitTestVisibleProperty, false);
             fragments.SetValue(RenderTransformOriginProperty, new Point(0.5, 0.5));
-            AddFramePath(fragments, "EdgeRails", frame.EdgeRails, Brush(WithAlpha(Lighten(accent, 0.42), 205)), 1.6);
-            AddFramePath(fragments, "CornerBrackets", frame.CornerBrackets, Brush(WithAlpha(Lighten(accent, 0.42), 155)), 1.2);
-            AddFramePath(fragments, "IndexMarks", frame.IndexMarks, Brush(WithAlpha(Lighten(accent, 0.42), 118)), 1.0);
+            AddFramePath(fragments, "EdgeRails", frame.EdgeRails, Brush(WithAlpha(railAccent, 205)), 1.6);
+            AddFramePath(fragments, "CornerBrackets", frame.CornerBrackets, Brush(WithAlpha(railAccent, 155)), 1.2);
+            AddFramePath(fragments, "IndexMarks", frame.IndexMarks, Brush(WithAlpha(railAccent, 118)), 1.0);
             grid.AppendChild(fragments);
         }
         var content = new FrameworkElementFactory(typeof(ContentPresenter));
@@ -106,31 +120,31 @@ public sealed class HexTileButton : Button
         {
             var trigger = new Trigger { Property = property, Value = true };
             trigger.Setters.Add(new Setter(Shapes.Shape.FillProperty,
-                Brush(GlassColor(accent, 102, tile.IsCategory ? 0.24 : 0.42)), "Hexagon"));
+                Brush(GlassColor(tileBase, accent, palette.TileHoverAlpha, tile.IsCategory ? 0.24 : 0.42)), "Hexagon"));
             trigger.Setters.Add(new Setter(Shapes.Shape.StrokeProperty,
-                tile.IsCategory ? Brushes.White : Brush(Lighten(accent, 0.58)), "Hexagon"));
+                tile.IsCategory ? (palette.IsLight ? Brush(hoverStroke) : Brushes.White) : Brush(hoverStroke), "Hexagon"));
             trigger.Setters.Add(new Setter(Shapes.Shape.StrokeThicknessProperty, 2.0, "Hexagon"));
             if (!tile.IsCategory)
             {
-                trigger.Setters.Add(new Setter(Shapes.Shape.StrokeProperty, Brush(Lighten(accent, 0.68)), "EdgeRails"));
-                trigger.Setters.Add(new Setter(Shapes.Shape.StrokeProperty, Brush(WithAlpha(Lighten(accent, 0.68), 210)), "CornerBrackets"));
-                trigger.Setters.Add(new Setter(Shapes.Shape.StrokeProperty, Brush(Color.FromArgb(65, 236, 246, 255)), "InnerFrame"));
+                trigger.Setters.Add(new Setter(Shapes.Shape.StrokeProperty, Brush(railHover), "EdgeRails"));
+                trigger.Setters.Add(new Setter(Shapes.Shape.StrokeProperty, Brush(WithAlpha(railHover, 210)), "CornerBrackets"));
+                trigger.Setters.Add(new Setter(Shapes.Shape.StrokeProperty, Brush(WithAlpha(tileInner, (byte)Math.Min(255, tileInner.A + 17))), "InnerFrame"));
             }
             template.Triggers.Add(trigger);
         }
         var pressed = new Trigger { Property = IsPressedProperty, Value = true };
-        pressed.Setters.Add(new Setter(Shapes.Shape.FillProperty, Brush(GlassColor(accent, 68, 0.23)), "Hexagon"));
+        pressed.Setters.Add(new Setter(Shapes.Shape.FillProperty, Brush(GlassColor(tileBase, accent, palette.TilePressedAlpha, 0.23)), "Hexagon"));
         if (!tile.IsCategory)
-            pressed.Setters.Add(new Setter(Shapes.Shape.StrokeProperty, Brush(Lighten(accent, 0.78)), "EdgeRails"));
+            pressed.Setters.Add(new Setter(Shapes.Shape.StrokeProperty, Brush(railPressed), "EdgeRails"));
         template.Triggers.Add(pressed);
         var selected = new Trigger { Property = IsKeyboardSelectedProperty, Value = true };
-        selected.Setters.Add(new Setter(Shapes.Shape.StrokeProperty, Brush(Color.FromRgb(146, 240, 220)), "Hexagon"));
+        selected.Setters.Add(new Setter(Shapes.Shape.StrokeProperty, Brush(tileSelected), "Hexagon"));
         selected.Setters.Add(new Setter(Shapes.Shape.StrokeThicknessProperty, 3.0, "Hexagon"));
         if (!tile.IsCategory)
         {
-            selected.Setters.Add(new Setter(Shapes.Shape.StrokeProperty, Brush(Color.FromRgb(146, 240, 220)), "CornerBrackets"));
+            selected.Setters.Add(new Setter(Shapes.Shape.StrokeProperty, Brush(tileSelected), "CornerBrackets"));
             selected.Setters.Add(new Setter(Shapes.Shape.StrokeThicknessProperty, 2.0, "CornerBrackets"));
-            selected.Setters.Add(new Setter(Shapes.Shape.StrokeProperty, Brush(Color.FromRgb(146, 240, 220)), "EdgeRails"));
+            selected.Setters.Add(new Setter(Shapes.Shape.StrokeProperty, Brush(tileSelected), "EdgeRails"));
         }
         template.Triggers.Add(selected);
         if (!tile.IsCategory)
@@ -153,7 +167,7 @@ public sealed class HexTileButton : Button
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             IsHitTestVisible = false,
-            Content = CreateFallbackIcon(_iconSize)
+            Content = CreateFallbackIcon(_iconSize, palette.IsLight ? tileText : Colors.White)
         };
         if (!tile.IsCategory)
         {
@@ -168,14 +182,14 @@ public sealed class HexTileButton : Button
         if (!tile.IsSelected) stack.Children.Add(new Viewbox
         {
             Width = 26, Height = 26, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 10),
-            Child = new Shapes.Path { Data = CategorySymbol(tile.Id), Stroke = new SolidColorBrush(accent),
+            Child = new Shapes.Path { Data = CategorySymbol(tile.Id), Stroke = new SolidColorBrush(palette.IsLight ? Darken(accent, 0.25) : accent),
                 StrokeThickness = 1.5, StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round }
         });
         stack.Children.Add(new TextBlock
         {
             Text = tile.Name,
             FontSize = tile.IsSelected ? 11 : 14,
-            Foreground = new SolidColorBrush(Color.FromRgb(232, 237, 243)),
+            Foreground = new SolidColorBrush(tileText),
             FontFamily = new FontFamily("Microsoft YaHei UI"),
             TextAlignment = TextAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
@@ -185,7 +199,7 @@ public sealed class HexTileButton : Button
             stack.Children.Add(new TextBlock
             {
                 Text = tile.Detail, FontSize = tile.IsSelected ? 9 : 10,
-                Foreground = new SolidColorBrush(Color.FromRgb(136, 149, 167)),
+                Foreground = new SolidColorBrush(tileMuted),
                 HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 5, 0, 0)
             });
         Content = new Viewbox
@@ -216,9 +230,10 @@ public sealed class HexTileButton : Button
     private void UpdateFrameMotion() => FrameMotion?.SetState(IsMouseOver && IsEnabled,
         _animationsEnabled, _loadedForMotion && IsVisible && Visibility == Visibility.Visible && IsEnabled);
 
-    private static Color GlassColor(Color accent, byte opacity, double strength) => Color.FromArgb(opacity,
-        (byte)(18 + (accent.R - 18) * strength), (byte)(30 + (accent.G - 30) * strength),
-        (byte)(51 + (accent.B - 51) * strength));
+    private static Color GlassColor(Color baseColor, Color accent, byte opacity, double strength) => Color.FromArgb(opacity,
+        (byte)(baseColor.R + (accent.R - baseColor.R) * strength),
+        (byte)(baseColor.G + (accent.G - baseColor.G) * strength),
+        (byte)(baseColor.B + (accent.B - baseColor.B) * strength));
 
     private static void AddFramePath(FrameworkElementFactory grid, string name, Geometry geometry, Brush stroke, double thickness)
     {
@@ -242,6 +257,10 @@ public sealed class HexTileButton : Button
         (byte)(color.R + (255 - color.R) * strength), (byte)(color.G + (255 - color.G) * strength),
         (byte)(color.B + (255 - color.B) * strength));
 
+    private static Color Darken(Color color, double strength) => Color.FromRgb(
+        (byte)(color.R * (1 - strength)), (byte)(color.G * (1 - strength)),
+        (byte)(color.B * (1 - strength)));
+
     private static Color WithAlpha(Color color, byte alpha) => Color.FromArgb(alpha, color.R, color.G, color.B);
 
     private static Geometry CategorySymbol(string id) => Geometry.Parse(id switch
@@ -256,14 +275,14 @@ public sealed class HexTileButton : Button
         _ => "M 2,5 L 10,5 13,8 23,8 23,22 2,22 Z"
     });
 
-    private static Viewbox CreateFallbackIcon(double size)
+    private static Viewbox CreateFallbackIcon(double size, Color? strokeColor = null)
     {
         // A neutral application symbol also works for unknown files without displaying their names.
         var drawing = new Canvas { Width = 32, Height = 32 };
         drawing.Children.Add(new Shapes.Path
         {
             Data = Geometry.Parse("M 3,5 L 29,5 29,27 3,27 Z M 3,11 L 29,11 M 8,8 L 10,8 M 13,8 L 15,8"),
-            Stroke = Brushes.White, StrokeThickness = 1.6, StrokeLineJoin = PenLineJoin.Round,
+            Stroke = Brush(strokeColor ?? Colors.White), StrokeThickness = 1.6, StrokeLineJoin = PenLineJoin.Round,
             Opacity = 0.9
         });
         return new Viewbox { Width = size * 0.78, Height = size * 0.78, Child = drawing };

@@ -69,7 +69,7 @@ public partial class MainWindow : Window
         using (var stream = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/NebulaLauncher.App;component/Assets/nebula.ico")).Stream)
             Icon = new IconBitmapDecoder(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames.Single(f => f.PixelWidth == 64);
         DataContext = viewModel;
-        RefreshWallpaper();
+        ApplyActiveSkin();
         RefreshRecentApplications();
         GeneralTab.IsChecked = true;
         _viewModel.PropertyChanged += ViewModelPropertyChanged;
@@ -262,7 +262,8 @@ public partial class MainWindow : Window
             }
         foreach (var tile in _viewModel.Tiles)
         {
-            var button = new HexTileButton(tile, _animationsEnabled && !_viewModel.IsEditing, _viewModel.ApplicationIconScalePercent);
+            var button = new HexTileButton(tile, _animationsEnabled && !_viewModel.IsEditing,
+                _viewModel.ApplicationIconScalePercent, _viewModel.ActiveSkin.Palette);
             if (!tile.IsCategory) button.SetRuntimePresence(_viewModel.RuntimePresence.GetValueOrDefault(tile.Id), _viewModel.RuntimeDescription(tile.Id));
             button.Tag = tile;
             if (_viewModel.IsEditing && !tile.IsSelected) button.Cursor = Cursors.SizeAll;
@@ -759,6 +760,12 @@ public partial class MainWindow : Window
         if (e.PropertyName == nameof(MainViewModel.RecentShortcutNotice)) UpdateRecentRuntimePresence();
         if (e.PropertyName == nameof(MainViewModel.ApplicationIconPreviewBytes)) RefreshApplicationIconPreview();
         if (e.PropertyName == nameof(MainViewModel.WallpaperBytes)) RefreshWallpaper();
+        if (e.PropertyName == nameof(MainViewModel.ActiveSkinId))
+        {
+            ApplyActiveSkin();
+            RefreshRecentApplications();
+            if (_viewModel.Session.Stage != LauncherStage.Hidden) SceneChanged(this, EventArgs.Empty);
+        }
         if (e.PropertyName == nameof(MainViewModel.RuntimePresence))
         {
             UpdateRecentRuntimePresence();

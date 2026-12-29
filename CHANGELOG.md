@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- 新增高频优先应用排列：在 schema 1 本地设置 JSON 中记录成功打开/切回应用的本地启动频次与时间戳（`ApplicationUsage`），分类展开时自动将高频应用排入离分类中心最近的内圈蜂窝格、检索结果同步按高频靠前；保留用户手动拖放固定的磁贴位置，并将分类内重置按钮明确为「恢复本分类高频自动排布」（可撤销）。
+- 新增 5 套整套内置预设皮肤（`深空星云`、`极光翡翠`、`曜石暗金`、`暮光星玫`、`霜白轻雾`）：抽离 `LauncherSkins` 与动态资源调色板，同步切换设置面板、控件、磁贴、右键菜单配色与轻量程序生成背景；自选本地壁纸仍优先覆盖背景，支持在「设置 → 外观与布局」一键实时预览与恢复默认。
+- 围绕「轻盈主程序 + 可自行装配组件」重构可选模块生命周期：升级顶部入口为「组件装配」面板，将桌面小组件宿主/Lua 脚本引擎（`LazyDesktopWidgetRuntime` / `LazyWidgetScriptEngine`）、Clash 网络环境检查（`LazyNetworkEnvironment`）、应用前台固定输入法（`ForegroundInputModule`）与屏幕翻转/临时锁屏统一按需懒加载与即时释放；未装配模块不驻留后台宿主、网络客户端、WinEventHook 钩子或全局热键。全新安装默认轻量启动，旧版配置升级自动兼容保留既有规则。
+- 修复云端 Windows Server 无动画环境下的 `RecentApplicationsChecks` 测试误报，新增 `.github/workflows/ci.yml` 常规 CI 工作流与 README 状态徽章。
+
 ## 0.1.0-beta.5 (2026-12-27 · GitHub Pre-release)
 
 - 发布首个公开 GitHub Beta 预发布版本（`v0.1.0-beta.5`，来源公开主分支干净提交 `544326a`，未签名安装包约 5.19 MiB，内置原创 MIT 默认壁纸，继续不捆绑 .NET 运行时并要求最低 x64 .NET 10.0.14 桌面运行时）；在 `Directory.Build.props` 统一全部 6 个自研程序集元数据，并在未配置 SignPath 变量时使标签触发工作流仅运行构建验证。

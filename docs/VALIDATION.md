@@ -1,6 +1,12 @@
 # 验证记录
 
-最近整理：2026-12-27。
+最近整理：2026-12-29。
+
+## 高频优先排布、多套预设皮肤与轻盈组件装配架构
+
+- 2026-12-29 完成高频优先应用排列（`ApplicationUsagePolicy`）、5 套内置预设皮肤（`LauncherSkins` + `LauncherThemeManager` 动态调色板与程序生成背景）及轻盈核心组件按需懒加载（`LazyWidgetScriptEngine`、`LazyDesktopWidgetRuntime`、`LazyNetworkEnvironment`、`ForegroundInputModule` 与分组「组件装配」面板）实现，全部沿用 schema 1 本地设置 JSON，无数据库迁移。
+- 离线 Release 验证：14 个 PowerShell 5.1 UTF-8 BOM 脚本解析通过；七项目 Release 离线构建 0 警告 0 错误；进程内 xUnit 执行器运行 1419 项单元测试全部通过（0 失败、0 跳过，含新增 7 项 `FrequencySkinAndComponentTests`）；完整 `DesktopChecks` 全部 PASS（含新增 `FrequencySkinAndComponentChecks`，并人工审阅了 `skin-frost-light-settings.png`、`skin-frost-light-overview.png`、`skin-obsidian-gold-overview.png`、`component-assembly-lightweight.png` 离屏截图，针对浅色皮肤修正了顶/底/侧栏与最近角标的对比度）。
+- 边界说明：本轮更新源码与自动化检查，未重建新的 `beta.6` 安装器；真实桌面多屏 DPI、浅色皮肤实机观感、真实热键与 Clash/输入法实机热切换仍待实机确认。
 
 ## beta.5 公开预发布重建（含原创 MIT 壁纸与统一元数据）
 

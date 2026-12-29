@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Microsoft.Win32;
+using NebulaLauncher.App.Appearance;
 
 namespace NebulaLauncher.App;
 
@@ -10,6 +11,25 @@ public partial class MainWindow
 {
     private ImageSource? _defaultWallpaper;
     internal Func<Task<string?>>? WallpaperPicker { get; set; }
+
+    private void ApplyActiveSkin()
+    {
+        LauncherThemeManager.Apply(Resources, _viewModel.ActiveSkin);
+        RefreshWallpaper();
+    }
+
+    private async void SkinPresetClicked(object sender, RoutedEventArgs e)
+    {
+        if (_allowClose || _busy || _nativeDialogOpen || ScreenLocked?.Invoke() == true || !_viewModel.CanChangeSkin) return;
+        if (sender is FrameworkElement { Tag: string skinId })
+            await _viewModel.SelectSkinAsync(skinId);
+    }
+
+    private async void RestoreDefaultSkinClicked(object sender, RoutedEventArgs e)
+    {
+        if (_allowClose || _busy || _nativeDialogOpen || ScreenLocked?.Invoke() == true || !_viewModel.CanRestoreDefaultSkin) return;
+        await _viewModel.RestoreDefaultSkinAsync();
+    }
 
     private async void ChooseWallpaperClicked(object sender, RoutedEventArgs e)
     {
@@ -50,7 +70,7 @@ public partial class MainWindow
     {
         StopWallpaperEntrance();
         _defaultWallpaper ??= (RootSurface.Background as ImageBrush)?.ImageSource;
-        var image = _defaultWallpaper;
+        var image = LauncherThemeManager.GetBackgroundImage(_viewModel.ActiveSkin, _defaultWallpaper);
         if (_viewModel.WallpaperBytes is { } bytes)
         {
             try

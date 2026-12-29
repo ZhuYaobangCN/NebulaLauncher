@@ -112,6 +112,7 @@ internal static class Program
             WidgetShortcutUiChecks.Run(output);
             WidgetShortcutScopedModelChecks.Run();
             WidgetShortcutInlineChecks.Run(output);
+            FrequencySkinAndComponentChecks.Run(output);
             CheckHotkeyLifecycle();
             CheckScreenFlipFeature();
             CheckScreenLockFeature(output, (ImageBrush)((Grid)window.SnapshotSurface).Background);

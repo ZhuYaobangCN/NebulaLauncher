@@ -9,8 +9,8 @@
         <Style x:Key="RecentNumberButtonStyle" TargetType="Button">
             <Setter Property="Width" Value="18" /><Setter Property="Height" Value="16" /><Setter Property="FontSize" Value="10" />
             <Setter Property="Focusable" Value="False" /><Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Background" Value="#BE111E30" /><Setter Property="BorderBrush" Value="#787BA6B5" />
-            <Setter Property="Foreground" Value="#CCE5EB" /><Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background" Value="{DynamicResource QuietButtonBgBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource QuietButtonBorderBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource QuietButtonFgBrush}" /><Setter Property="BorderThickness" Value="1" />
             <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
                 <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
                     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -25,8 +25,8 @@
         <Style x:Key="MediaFolderButtonStyle" TargetType="Button">
             <Setter Property="Width" Value="48" /><Setter Property="Height" Value="64" />
             <Setter Property="HorizontalAlignment" Value="Center" /><Setter Property="Margin" Value="0,0,0,6" />
-            <Setter Property="Background" Value="#6B112337" /><Setter Property="Foreground" Value="#D3E8EB" />
-            <Setter Property="BorderBrush" Value="#7C557888" /><Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="{DynamicResource MediaRailBgBrush}" /><Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource MediaRailBorderBrush}" /><Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
                 <Grid>
                     <Path x:Name="MediaRailFace" Stretch="Fill" Fill="{TemplateBinding Background}" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="1"
@@ -46,7 +46,7 @@
             </ControlTemplate></Setter.Value></Setter>
         </Style>
         <Style x:Key="ContextMenuItemButton" TargetType="Button">
-            <Setter Property="Foreground" Value="#E7EFF6" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Padding" Value="10,6" />
             <Setter Property="MinHeight" Value="34" />
@@ -82,11 +82,11 @@
                                       Data="{Binding (controls:ContextMenuItemChrome.IconData), RelativeSource={RelativeSource TemplatedParent}}" />
                                 <ContentPresenter Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left" />
                                 <TextBlock x:Name="ItemSummary" Grid.Column="2" Margin="10,0,0,0" MaxWidth="86"
-                                           FontSize="11" Foreground="#89A1B5" VerticalAlignment="Center"
+                                           FontSize="11" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"
                                            TextTrimming="CharacterEllipsis"
                                            Text="{Binding (controls:ContextMenuItemChrome.SummaryText), RelativeSource={RelativeSource TemplatedParent}}" />
                                 <TextBlock x:Name="ItemChevron" Grid.Column="3" Margin="5,0,0,0" Text="›"
-                                           FontSize="14" Foreground="#7A95AB" VerticalAlignment="Center" Visibility="Collapsed" />
+                                           FontSize="14" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Visibility="Collapsed" />
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -100,7 +100,7 @@
                                 <Setter Property="Foreground" Value="#F5A49C" />
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ItemRow" Property="Background" Value="#23364B" />
+                                <Setter TargetName="ItemRow" Property="Background" Value="{DynamicResource MenuHoverBgBrush}" />
                             </Trigger>
                             <MultiTrigger>
                                 <MultiTrigger.Conditions>
@@ -110,7 +110,7 @@
                                 <Setter TargetName="ItemRow" Property="Background" Value="#36202A" />
                             </MultiTrigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="ItemRow" Property="Background" Value="#2D455E" />
+                                <Setter TargetName="ItemRow" Property="Background" Value="{DynamicResource TabSelectedBgBrush}" />
                             </Trigger>
                             <MultiTrigger>
                                 <MultiTrigger.Conditions>
@@ -120,8 +120,8 @@
                                 <Setter TargetName="ItemRow" Property="Background" Value="#462634" />
                             </MultiTrigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="ItemRow" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-                                <Setter TargetName="ItemRow" Property="Background" Value="#203246" />
+                                <Setter TargetName="ItemRow" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                <Setter TargetName="ItemRow" Property="Background" Value="{DynamicResource MenuHoverBgBrush}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.38" />
@@ -149,7 +149,7 @@
                 <Image x:Name="BrandIcon" Width="38" Height="38" Margin="0,0,12,0" AutomationProperties.Name="星云启动器图标" />
                 <StackPanel x:Name="BrandText" VerticalAlignment="Center">
                     <TextBlock Text="NEBULA" FontSize="15" FontWeight="SemiBold" />
-                    <TextBlock Text="{Binding CatalogSummary}" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0" />
+                    <TextBlock Text="{Binding CatalogSummary}" FontSize="10" Foreground="{DynamicResource MutedBrush}" Margin="0,3,0,0" />
                 </StackPanel>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -158,7 +158,7 @@
                 <Button x:Name="QuickUndoButton" Content="↶ 撤销" ToolTip="{Binding UndoLayoutLabel}" AutomationProperties.Name="撤销上一次布局操作"
                         Visibility="{Binding ShowQuickUndo, Converter={StaticResource BooleanVisibility}}" IsEnabled="{Binding CanUndoLayout}"
                         Style="{StaticResource QuietButton}" Click="UndoLayoutClicked" />
-                <Button x:Name="WidgetsButton" Content="小组件" ToolTip="桌面倒计时" Click="WidgetsClicked">
+                <Button x:Name="WidgetsButton" Content="组件" ToolTip="按需装配桌面小组件与增强模块" Click="WidgetsClicked">
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource QuietButton}">
                             <Style.Triggers>
@@ -176,7 +176,7 @@
         <Border x:Name="TransferPanel" Grid.Row="0" Visibility="Collapsed" Margin="24,8" Padding="12,5"
                 Background="#15283A" BorderBrush="#416470" BorderThickness="1" CornerRadius="14">
             <StackPanel>
-                <TextBlock x:Name="TransferCaptionText" Text="移动到分类 · 松开完成，右键取消" FontSize="11" Foreground="{StaticResource AccentBrush}" Margin="4,0,0,4" />
+                <TextBlock x:Name="TransferCaptionText" Text="移动到分类 · 松开完成，右键取消" FontSize="11" Foreground="{DynamicResource AccentBrush}" Margin="4,0,0,4" />
                 <ScrollViewer x:Name="TransferScroller" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Focusable="False" CanContentScroll="False">
                     <StackPanel x:Name="TransferTargets" Orientation="Horizontal" />
                 </ScrollViewer>
@@ -194,9 +194,9 @@
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="80" /><ColumnDefinition Width="28" /><ColumnDefinition Width="*" /><ColumnDefinition Width="28" /></Grid.ColumnDefinitions>
                     <StackPanel Width="72" Margin="0,0,8,0" VerticalAlignment="Center" ToolTip="{Binding RecentShortcutNotice}">
-                        <TextBlock Text="最近使用" FontSize="11" FontWeight="SemiBold" Foreground="#C3DCE5" />
-                        <TextBlock Text="1–9 · 0" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,5,0,0" />
-                        <TextBlock x:Name="RecentEmptyText" Text="暂无记录" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,5,0,0" ToolTip="通过启动器成功打开或切回应用后显示在这里" />
+                        <TextBlock Text="最近使用" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" />
+                        <TextBlock Text="1–9 · 0" FontSize="10" Foreground="{DynamicResource MutedBrush}" Margin="0,5,0,0" />
+                        <TextBlock x:Name="RecentEmptyText" Text="暂无记录" FontSize="10" Foreground="{DynamicResource MutedBrush}" Margin="0,5,0,0" ToolTip="通过启动器成功打开或切回应用后显示在这里" />
                     </StackPanel>
                     <Button x:Name="RecentPreviousButton" Grid.Column="1" Content="‹" Width="24" Height="32" FontSize="20" Padding="0" Margin="0,0,4,0" Focusable="False"
                             Style="{StaticResource QuietButton}" Click="ScrollRecentPreviousClicked" ToolTip="向左浏览最近使用" AutomationProperties.Name="向左浏览最近使用" />
@@ -211,13 +211,13 @@
             <Border x:Name="MediaRail" Width="{Binding MediaRailWidth}" Margin="12,12,0,12" HorizontalAlignment="Left" VerticalAlignment="Center"
                     Visibility="{Binding HasMediaFolders, Converter={StaticResource BooleanVisibility}}" IsEnabled="{Binding IsSceneInteractive}">
                 <Grid><Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                    <TextBlock Text="媒体库" FontSize="10" FontWeight="SemiBold" Foreground="#B5CDD8" HorizontalAlignment="Center" Margin="0,0,0,10" />
+                    <TextBlock Text="媒体库" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" HorizontalAlignment="Center" Margin="0,0,0,10" />
                     <ScrollViewer x:Name="MediaFolderScroller" Grid.Row="1" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" MaxHeight="440" Focusable="False">
                         <ItemsControl x:Name="MediaFolderButtons" ItemsSource="{Binding MediaFolders}"><ItemsControl.ItemTemplate><DataTemplate>
                             <Button Style="{StaticResource MediaFolderButtonStyle}" Tag="{Binding}" Click="MediaFolderClicked"
                                     AutomationProperties.Name="{Binding Name}" IsEnabled="{Binding DataContext.CanOpenMediaFolders, RelativeSource={RelativeSource AncestorType=Window}}">
                                 <Button.ToolTip><StackPanel MaxWidth="300"><TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding Path}" Foreground="{StaticResource MutedBrush}" FontSize="10" TextWrapping="Wrap" Margin="0,4,0,0" /></StackPanel></Button.ToolTip>
+                                    <TextBlock Text="{Binding Path}" Foreground="{DynamicResource MutedBrush}" FontSize="10" TextWrapping="Wrap" Margin="0,4,0,0" /></StackPanel></Button.ToolTip>
                                 <TextBlock Text="{Binding Name}" Width="36" TextAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" FontSize="9" TextTrimming="CharacterEllipsis" />
                             </Button>
                         </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
@@ -244,12 +244,12 @@
             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="180" /></Grid.ColumnDefinitions>
             <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
                 <TextBlock x:Name="KeyboardSelectionText" Text="{Binding SceneHeading}" ToolTip="{Binding SceneHeading}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                <TextBlock x:Name="FooterSubheadingText" Text="{Binding Subheading}" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="FooterSubheadingText" Text="{Binding Subheading}" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
                 <TextBlock x:Name="FooterStatusText" Text="{Binding Status}" ToolTip="{Binding Status}" FontSize="11" Foreground="#E2BC88" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
             </StackPanel>
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                <TextBlock Text="{Binding HotkeyLabel}" FontSize="11" Foreground="#B9CBDA" HorizontalAlignment="Right" />
-                <TextBlock x:Name="FooterModeText" Text="{Binding ModeLabel}" ToolTip="{Binding ModeLabel}" FontSize="10" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right" Margin="0,4,0,0" />
+                <TextBlock Text="{Binding HotkeyLabel}" FontSize="11" Foreground="{DynamicResource TextBrush}" HorizontalAlignment="Right" />
+                <TextBlock x:Name="FooterModeText" Text="{Binding ModeLabel}" ToolTip="{Binding ModeLabel}" FontSize="10" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Right" Margin="0,4,0,0" />
                 <TextBlock x:Name="FooterHotkeyStatusText" Text="{Binding HotkeyStatus}" ToolTip="{Binding HotkeyStatus}" FontSize="10" Foreground="#E2BC88" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
             </StackPanel>
         </Grid>
@@ -260,26 +260,26 @@
             <Border x:Name="RemoveTarget" Height="40" Background="#38232C" BorderBrush="#B37D89" BorderThickness="1" CornerRadius="11">
                 <TextBlock x:Name="RemoveTargetText" Text="拖到这里移除图标" Foreground="#FFC1CC" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" />
             </Border>
-            <TextBlock Grid.Column="1" Text="拖动调整 · 松开自动保存" Margin="16,0" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="1" Text="拖动调整 · 松开自动保存" Margin="16,0" FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             <Button x:Name="HiddenButton" Grid.Column="2" Content="{Binding HiddenButtonLabel}" Style="{StaticResource QuietButton}" Click="HiddenClicked" IsEnabled="{Binding CanEditLayout}" />
             <TextBlock x:Name="EditingStatusText" Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding Status}" ToolTip="{Binding Status}" FontSize="11" Foreground="#E2BC88" VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis" />
         </Grid>
-        <Border x:Name="SettingsBackdrop" Grid.RowSpan="3" Background="#70030812" Visibility="{Binding IsSettingsOpen, Converter={StaticResource BooleanVisibility}}" />
-        <Border Grid.RowSpan="3" Background="#70030812" Visibility="{Binding IsWidgetLibraryOpen, Converter={StaticResource BooleanVisibility}}" />
-        <Border x:Name="WidgetLibraryPanel" Grid.RowSpan="3" MaxWidth="560" Height="550" Margin="24" VerticalAlignment="Center"
+        <Border x:Name="SettingsBackdrop" Grid.RowSpan="3" Background="{DynamicResource OverlayBackdropBrush}" Visibility="{Binding IsSettingsOpen, Converter={StaticResource BooleanVisibility}}" />
+        <Border Grid.RowSpan="3" Background="{DynamicResource OverlayBackdropBrush}" Visibility="{Binding IsWidgetLibraryOpen, Converter={StaticResource BooleanVisibility}}" />
+        <Border x:Name="WidgetLibraryPanel" Grid.RowSpan="3" MaxWidth="560" Height="560" Margin="24" VerticalAlignment="Center"
                 Background="#F2101A22" BorderThickness="0" CornerRadius="0" Padding="24"
                 Visibility="{Binding IsWidgetLibraryOpen, Converter={StaticResource BooleanVisibility}}" KeyboardNavigation.TabNavigation="Cycle">
             <DockPanel>
-                <Grid DockPanel.Dock="Top" Margin="0,0,0,16">
-                    <TextBlock Text="小组件" FontSize="21" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <Grid DockPanel.Dock="Top" Margin="0,0,0,14">
+                    <TextBlock Text="组件装配" FontSize="21" FontWeight="SemiBold" Foreground="#E7EEF4" VerticalAlignment="Center" />
                     <Button x:Name="CloseWidgetLibraryButton" Content="关闭  Esc" Style="{StaticResource QuietButton}" Click="CloseWidgetsClicked" HorizontalAlignment="Right" />
                 </Grid>
                 <ContentControl x:Name="WidgetLibraryContent" />
             </DockPanel>
         </Border>
         <Border x:Name="SettingsPanel" Grid.RowSpan="3" MaxWidth="900" Height="620" Margin="24" VerticalAlignment="Center" HorizontalAlignment="Stretch"
-                Visibility="{Binding IsSettingsOpen, Converter={StaticResource BooleanVisibility}}" Background="{StaticResource PanelBrush}"
-                BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="12" KeyboardNavigation.TabNavigation="Cycle">
+                Visibility="{Binding IsSettingsOpen, Converter={StaticResource BooleanVisibility}}" Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="12" KeyboardNavigation.TabNavigation="Cycle">
             <Border.Effect><DropShadowEffect BlurRadius="32" ShadowDepth="10" Opacity="0.3" Color="#000916" /></Border.Effect>
             <Grid>
                 <Grid.RowDefinitions><RowDefinition Height="72" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
@@ -292,7 +292,7 @@
                 </Grid>
                 <Grid Grid.Row="1">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="144" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                    <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0" Margin="0,0,0,12">
+                    <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0" Margin="0,0,0,12">
                         <ScrollViewer x:Name="SettingsNavigationScroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False">
                             <StackPanel Margin="12,4,12,12">
                                 <RadioButton x:Name="GeneralTab" Content="常规" GroupName="SettingsSections" Tag="General" Style="{StaticResource SettingsTab}" Checked="SettingsSectionChanged" />
@@ -301,7 +301,7 @@
                                 <RadioButton x:Name="LibraryTab" Content="文件与来源" GroupName="SettingsSections" Tag="Library" Style="{StaticResource SettingsTab}" Checked="SettingsSectionChanged" />
                                 <RadioButton x:Name="ShortcutsTab" Content="快捷键" GroupName="SettingsSections" Tag="Shortcuts" Style="{StaticResource SettingsTab}" Checked="SettingsSectionChanged" />
                                 <RadioButton x:Name="NetworkTab" Content="网络与代理" GroupName="SettingsSections" Tag="Network" Style="{StaticResource SettingsTab}" Checked="SettingsSectionChanged" />
-                                <TextBlock Text="{Binding ModeLabel}" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="12,20,0,0" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding ModeLabel}" FontSize="10" Foreground="{DynamicResource MutedBrush}" Margin="12,20,0,0" TextWrapping="Wrap" />
                             </StackPanel>
                         </ScrollViewer>
                     </Border>
@@ -352,20 +352,60 @@
                             </StackPanel>
                             <StackPanel x:Name="AppearanceSection" Visibility="Collapsed">
                                 <TextBlock Text="外观与布局" Style="{StaticResource SectionHeading}" />
-                                <TextBlock Text="选择壁纸，调整图标尺寸、透明度与布局。" Style="{StaticResource HintText}" Margin="0,0,0,16" />
+                                <TextBlock Text="切换预设皮肤、选择壁纸，调整图标尺寸、透明度与高频排布。" Style="{StaticResource HintText}" Margin="0,0,0,16" />
+                                <Border x:Name="SkinSettingsCard" Style="{StaticResource SettingsCard}">
+                                    <StackPanel>
+                                        <Grid>
+                                            <TextBlock Text="预设皮肤" FontSize="15" FontWeight="SemiBold" />
+                                            <Button x:Name="RestoreDefaultSkinButton" Content="恢复默认" Style="{StaticResource QuietButton}"
+                                                    HorizontalAlignment="Right" Padding="10,4" Margin="0" Click="RestoreDefaultSkinClicked"
+                                                    IsEnabled="{Binding CanRestoreDefaultSkin}" />
+                                        </Grid>
+                                        <TextBlock Text="{Binding SkinStatus}" Style="{StaticResource HintText}" Margin="0,6,0,12" />
+                                        <ItemsControl x:Name="SkinPresetsList" ItemsSource="{Binding AvailableSkins}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Tag="{Binding Id}" Click="SkinPresetClicked" Margin="0,0,8,8" Padding="8,7"
+                                                            IsEnabled="{Binding DataContext.CanChangeSkin, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            AutomationProperties.Name="{Binding Name}" ToolTip="{Binding Description}"
+                                                            Style="{StaticResource QuietButton}" ContentTemplate="{x:Null}">
+                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                            <Border Width="28" Height="18" CornerRadius="4" Margin="0,0,8,0"
+                                                                    Background="{Binding SwatchPrimary}" BorderBrush="{Binding SwatchAccent}" BorderThickness="1.5">
+                                                                <Grid>
+                                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="8" /></Grid.ColumnDefinitions>
+                                                                    <Border Background="{Binding SwatchSecondary}" CornerRadius="2,0,0,2" />
+                                                                    <Border Grid.Column="1" Background="{Binding SwatchAccent}" CornerRadius="0,2,2,0" />
+                                                                </Grid>
+                                                            </Border>
+                                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontSize="12"
+                                                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                                            <TextBlock Text=" ✓" VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold"
+                                                                       Foreground="{DynamicResource AccentBrush}"
+                                                                       Visibility="{Binding IsSelected, Converter={StaticResource BooleanVisibility}}" />
+                                                        </StackPanel>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
                                 <Border x:Name="ApplicationSizingCard" Style="{StaticResource SettingsCard}" IsEnabled="{Binding CanAdjustApplicationSize}">
                                     <StackPanel>
                                         <TextBlock Text="应用图标" FontSize="15" FontWeight="SemiBold" />
                                         <TextBlock Text="最近使用、分类与检索共用尺寸；位置记录保留。" Style="{StaticResource HintText}" Margin="0,7,0,15" />
                                         <Grid>
                                             <TextBlock Text="磁贴大小" />
-                                            <TextBlock Text="{Binding ApplicationTileDiameter, StringFormat={}{0:0}}" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Right" />
+                                            <TextBlock Text="{Binding ApplicationTileDiameter, StringFormat={}{0:0}}" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right" />
                                         </Grid>
                                         <Slider x:Name="ApplicationTileSizeSlider" Minimum="64" Maximum="144" TickFrequency="2" IsSnapToTickEnabled="True" Margin="0,8,0,15"
                                             Value="{Binding ApplicationTileDiameter, Mode=OneWay}" ValueChanged="ApplicationTileSizeChanged" AutomationProperties.Name="应用磁贴大小" />
                                         <Grid>
                                             <TextBlock Text="图标占比" />
-                                            <TextBlock Text="{Binding ApplicationIconScalePercent, StringFormat={}{0:0}%}" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Right" />
+                                            <TextBlock Text="{Binding ApplicationIconScalePercent, StringFormat={}{0:0}%}" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right" />
                                         </Grid>
                                         <Slider x:Name="ApplicationIconScaleSlider" Minimum="35" Maximum="60" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,8,0,8"
                                             Value="{Binding ApplicationIconScalePercent, Mode=OneWay}" ValueChanged="ApplicationIconScaleChanged" AutomationProperties.Name="应用内部图标占比" />
@@ -375,7 +415,7 @@
                                 <Border x:Name="WallpaperSettingsCard" Style="{StaticResource SettingsCard}">
                                     <StackPanel>
                                         <TextBlock Text="壁纸" FontSize="15" FontWeight="SemiBold" />
-                                        <Border x:Name="WallpaperPreviewFrame" Height="180" Margin="0,12,0,12" ClipToBounds="True" Background="#0B1724">
+                                        <Border x:Name="WallpaperPreviewFrame" Height="180" Margin="0,12,0,12" ClipToBounds="True" Background="{DynamicResource PreviewBgBrush}">
                                             <Image x:Name="WallpaperPreview" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="当前壁纸完整预览" />
                                         </Border>
                                         <TextBlock Text="{Binding WallpaperStatus}" Style="{StaticResource HintText}" Margin="0,0,0,12" />
@@ -412,7 +452,7 @@
                                     <StackPanel>
                                         <Grid>
                                             <TextBlock Text="界面透明度" FontSize="15" FontWeight="SemiBold" />
-                                            <TextBlock Text="{Binding TransparencyPercent, StringFormat={}{0:0}%}" FontSize="19" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Right" />
+                                            <TextBlock Text="{Binding TransparencyPercent, StringFormat={}{0:0}%}" FontSize="19" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right" />
                                         </Grid>
                                         <TextBlock Text="数值越高，越能看见后面的桌面。" Style="{StaticResource HintText}" Margin="0,7,0,12" />
                                         <Slider x:Name="TransparencySlider" Minimum="0" Maximum="80" TickFrequency="1" IsSnapToTickEnabled="True"
@@ -431,7 +471,7 @@
                                     <StackPanel>
                                         <Grid>
                                             <TextBlock Text="我的分类" FontSize="15" FontWeight="SemiBold" />
-                                            <TextBlock Text="{Binding CatalogSummary}" FontSize="11" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding CatalogSummary}" FontSize="11" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                                         </Grid>
                                         <ListBox x:Name="CategoryList" ItemsSource="{Binding ManagedCategories}" MaxHeight="146" MinHeight="48" Margin="0,10,0,10" SelectedValuePath="Id" SelectionChanged="CategorySelectionChanged" AutomationProperties.Name="选择要整理的分类">
                                             <ListBox.ItemTemplate>
@@ -444,7 +484,7 @@
                                                         </Grid.ColumnDefinitions>
                                                         <Ellipse Width="8" Height="8" Fill="{Binding Accent}" VerticalAlignment="Center" HorizontalAlignment="Left" />
                                                         <TextBlock Grid.Column="1" Text="{Binding Name}" ToolTip="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                                        <TextBlock Grid.Column="2" Text="{Binding Detail}" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="2" Text="{Binding Detail}" FontSize="10" Foreground="{DynamicResource MutedBrush}" Margin="12,0,0,0" VerticalAlignment="Center" />
                                                     </Grid>
                                                 </DataTemplate>
                                             </ListBox.ItemTemplate>
@@ -519,7 +559,7 @@
                                                 <DataTemplate>
                                                     <StackPanel>
                                                         <TextBlock Text="{Binding Name}" FontSize="12" TextTrimming="CharacterEllipsis" />
-                                                        <TextBlock Text="{Binding Path}" FontSize="10" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}" Margin="0,4,0,0" />
+                                                        <TextBlock Text="{Binding Path}" FontSize="10" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}" Margin="0,4,0,0" />
                                                     </StackPanel>
                                                 </DataTemplate>
                                             </ListBox.ItemTemplate>
@@ -550,7 +590,7 @@
                                                 <DataTemplate>
                                                     <StackPanel>
                                                         <TextBlock Text="{Binding Label}" FontSize="12" TextTrimming="CharacterEllipsis" />
-                                                        <TextBlock Text="{Binding DirectoryPath}" ToolTip="{Binding DirectoryPath}" FontSize="10" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" Margin="0,4,0,0" />
+                                                        <TextBlock Text="{Binding DirectoryPath}" ToolTip="{Binding DirectoryPath}" FontSize="10" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis" Margin="0,4,0,0" />
                                                     </StackPanel>
                                                 </DataTemplate>
                                             </ListBox.ItemTemplate>
@@ -611,17 +651,17 @@
                                                 <RowDefinition Height="Auto" />
                                                 <RowDefinition Height="Auto" />
                                             </Grid.RowDefinitions>
-                                            <TextBlock Text="1–9 · 0" Foreground="{StaticResource AccentBrush}" Margin="0,0,12,12" />
+                                            <TextBlock Text="1–9 · 0" Foreground="{DynamicResource AccentBrush}" Margin="0,0,12,12" />
                                             <TextBlock Grid.Column="1" Text="打开最近使用的应用" Style="{StaticResource HintText}" />
-                                            <TextBlock Grid.Row="1" Text="A–Z" Foreground="{StaticResource AccentBrush}" Margin="0,0,12,12" />
+                                            <TextBlock Grid.Row="1" Text="A–Z" Foreground="{DynamicResource AccentBrush}" Margin="0,0,12,12" />
                                             <TextBlock Grid.Row="1" Grid.Column="1" Text="按首字母检索；同字母选择下一项" Style="{StaticResource HintText}" />
-                                            <TextBlock Grid.Row="2" Text=";" Foreground="{StaticResource AccentBrush}" Margin="0,0,12,12" />
+                                            <TextBlock Grid.Row="2" Text=";" Foreground="{DynamicResource AccentBrush}" Margin="0,0,12,12" />
                                             <TextBlock Grid.Row="2" Grid.Column="1" Text="检索数字/符号开头；再按选择下一项" Style="{StaticResource HintText}" />
-                                            <TextBlock Grid.Row="3" Text="Shift + 同键" Foreground="{StaticResource AccentBrush}" Margin="0,0,12,12" />
+                                            <TextBlock Grid.Row="3" Text="Shift + 同键" Foreground="{DynamicResource AccentBrush}" Margin="0,0,12,12" />
                                             <TextBlock Grid.Row="3" Grid.Column="1" Text="选择上一项，适用于字母和分号" Style="{StaticResource HintText}" />
-                                            <TextBlock Grid.Row="4" Text="右键" Foreground="{StaticResource AccentBrush}" Margin="0,0,12,12" />
+                                            <TextBlock Grid.Row="4" Text="右键" Foreground="{DynamicResource AccentBrush}" Margin="0,0,12,12" />
                                             <TextBlock Grid.Row="4" Grid.Column="1" Text="图标上配置应用，空白处返回或收起" Style="{StaticResource HintText}" />
-                                            <TextBlock Grid.Row="5" Text="长按左键" Foreground="{StaticResource AccentBrush}" Margin="0,0,12,0" />
+                                            <TextBlock Grid.Row="5" Text="长按左键" Foreground="{DynamicResource AccentBrush}" Margin="0,0,12,0" />
                                             <TextBlock Grid.Row="5" Grid.Column="1" Text="进入调整，再拖动图标" Style="{StaticResource HintText}" />
                                         </Grid>
                                         <Expander Header="当前场景按键" Style="{StaticResource SettingsDetails}" Margin="0,10,0,0">
@@ -634,6 +674,18 @@
                             <StackPanel x:Name="NetworkSection" Visibility="Collapsed">
                                 <TextBlock Text="网络与代理" Style="{StaticResource SectionHeading}" />
                                 <TextBlock Text="连接 Clash Verge Rev，再为应用设置启动条件。" Style="{StaticResource HintText}" Margin="0,0,0,16" />
+                                <Border x:Name="NetworkComponentDisabledBanner" Style="{StaticResource SettingsCard}"
+                                        Visibility="{Binding IsNetworkRulesDisabled, Converter={StaticResource BooleanVisibility}}">
+                                    <DockPanel>
+                                        <Button x:Name="EnableNetworkComponentButton" DockPanel.Dock="Right" Content="立即装配启用"
+                                                Style="{StaticResource PrimaryButton}" VerticalAlignment="Center"
+                                                IsEnabled="{Binding CanChangeComponents}" Click="EnableNetworkComponentClicked" />
+                                        <StackPanel Margin="0,0,12,0">
+                                            <TextBlock Text="网络环境组件当前未装配" FontSize="14" FontWeight="SemiBold" />
+                                            <TextBlock Text="主程序未加载 Clash 连接模块，启动应用时将跳过网络检查。需要时可在此或“组件”面板一键启用。" Style="{StaticResource HintText}" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
                                 <Border Style="{StaticResource SettingsCard}">
                                     <StackPanel IsEnabled="{Binding Network.CanOperate}">
                                         <TextBlock Text="本机控制连接" FontSize="15" FontWeight="SemiBold" />
@@ -641,7 +693,7 @@
                                         <TextBox x:Name="ControllerEndpointBox" Text="{Binding Network.Endpoint, UpdateSourceTrigger=PropertyChanged}" Height="42" AutomationProperties.Name="Mihomo 控制地址" />
                                         <TextBlock Text="填写“外部控制”地址，区别于代理端口。" Style="{StaticResource HintText}" Margin="0,5,0,12" />
                                         <TextBlock Text="控制密钥" Style="{StaticResource HintText}" Margin="0,0,0,5" />
-                                        <PasswordBox x:Name="ControllerSecretBox" Height="42" Padding="12,10" Background="#101C2B" Foreground="#ECF3F7" BorderBrush="#35495D" AutomationProperties.Name="Mihomo 控制密钥" />
+                                        <PasswordBox x:Name="ControllerSecretBox" Height="42" Padding="12,10" Background="{DynamicResource InputBgBrush}" Foreground="{DynamicResource InputFgBrush}" BorderBrush="{DynamicResource InputBorderBrush}" AutomationProperties.Name="Mihomo 控制密钥" />
                                         <TextBlock Text="{Binding Network.SecretHint}" Style="{StaticResource HintText}" Margin="0,5,0,8" />
                                         <CheckBox x:Name="ClearControllerSecret" Content="清除已保存的密钥" Margin="0,0,0,14" />
                                         <TextBlock Text="Clash Verge Rev 程序位置（可选）" Style="{StaticResource HintText}" Margin="0,0,0,5" />
@@ -672,26 +724,26 @@
                         </Grid>
                     </ScrollViewer>
                 </Grid>
-                <Border Grid.Row="2" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="24,12">
+                <Border Grid.Row="2" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="24,12">
                     <StackPanel>
-                        <TextBlock Text="标有“应用”或“保存”的设置需点击确认" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                        <TextBlock Text="标有“应用”或“保存”的设置需点击确认" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                         <TextBlock x:Name="CategoryFeedback" Text="{Binding Status}" Foreground="#E2BC88" FontSize="11" TextWrapping="Wrap" MaxHeight="48" Margin="0,4,0,0" />
                     </StackPanel>
                 </Border>
             </Grid>
         </Border>
         <Border Grid.RowSpan="3" Background="#90030812" Visibility="{Binding IsLaunchPromptOpen, Converter={StaticResource BooleanVisibility}}" />
-        <Border x:Name="NetworkLaunchPanel" Grid.RowSpan="3" MaxWidth="620" MaxHeight="600" Margin="24" VerticalAlignment="Center" Background="{StaticResource PanelBrush}" BorderBrush="#416470" BorderThickness="1" CornerRadius="20"
+        <Border x:Name="NetworkLaunchPanel" Grid.RowSpan="3" MaxWidth="620" MaxHeight="600" Margin="24" VerticalAlignment="Center" Background="{DynamicResource PanelBrush}" BorderBrush="#416470" BorderThickness="1" CornerRadius="20"
                 Visibility="{Binding IsLaunchPromptOpen, Converter={StaticResource BooleanVisibility}}" KeyboardNavigation.TabNavigation="Cycle">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="24">
                 <TextBlock Text="启动前检查" FontSize="23" FontWeight="SemiBold" />
-                <TextBlock Text="{Binding LaunchApplicationName}" FontSize="15" Foreground="{StaticResource AccentBrush}" TextWrapping="Wrap" Margin="0,10,0,16" />
+                <TextBlock Text="{Binding LaunchApplicationName}" FontSize="15" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" Margin="0,10,0,16" />
                 <TextBlock Text="{Binding LaunchMessage}" Style="{StaticResource HintText}" Margin="0,0,0,16" />
                 <Border Style="{StaticResource SettingsCard}"><StackPanel>
                     <TextBlock Text="当前环境" Style="{StaticResource HintText}" />
                     <TextBlock Text="{Binding LaunchCurrent}" TextWrapping="Wrap" Margin="0,5,0,14" FontSize="13" />
                     <TextBlock Text="应用要求" Style="{StaticResource HintText}" />
-                    <TextBlock Text="{Binding LaunchRequired}" TextWrapping="Wrap" Foreground="{StaticResource AccentBrush}" FontSize="14" Margin="0,5,0,0" />
+                    <TextBlock Text="{Binding LaunchRequired}" TextWrapping="Wrap" Foreground="{DynamicResource AccentBrush}" FontSize="14" Margin="0,5,0,0" />
                 </StackPanel></Border>
                 <TextBlock Text="切换共享代理组会影响使用该组的其他软件。更换后会重新检查，成功才启动；退出软件后保留此次选择。" Style="{StaticResource HintText}" Visibility="{Binding CanSwitchNetwork, Converter={StaticResource BooleanVisibility}}" Margin="0,0,0,14" />
                 <WrapPanel>
@@ -708,8 +760,8 @@
                 MouseLeftButtonDown="ApplicationContextMenuBackdropMouseDown" />
         <Canvas x:Name="ApplicationContextMenuLayer" Grid.RowSpan="3"
                 Visibility="{Binding IsApplicationContextMenuOpen, Converter={StaticResource BooleanVisibility}}">
-            <Border x:Name="ApplicationSettingsPanel" Width="264" MaxHeight="420" Background="#F2121D2D"
-                    BorderBrush="#3B556A" BorderThickness="1" CornerRadius="10" Padding="6"
+            <Border x:Name="ApplicationSettingsPanel" Width="264" MaxHeight="420" Background="{DynamicResource MenuBgBrush}"
+                    BorderBrush="{DynamicResource MenuBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="6"
                     KeyboardNavigation.TabNavigation="Cycle" SizeChanged="ApplicationContextMenuSizeChanged">
                 <Border.Effect><DropShadowEffect BlurRadius="26" ShadowDepth="8" Opacity="0.48" Color="#00060F" /></Border.Effect>
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False">
@@ -720,10 +772,10 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <Border Width="28" Height="28" HorizontalAlignment="Left" VerticalAlignment="Center"
-                                    Background="#1B2C40" BorderBrush="#334E63" BorderThickness="1" CornerRadius="6">
+                                    Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="6">
                                 <Grid>
                                     <Path Width="14" Height="14" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                          Stroke="#7B96AC" StrokeThickness="1.2" Opacity="0.7"
+                                          Stroke="{DynamicResource MutedBrush}" StrokeThickness="1.2" Opacity="0.7"
                                           Data="M 1.5,3 L 14.5,3 L 14.5,13 L 1.5,13 Z M 1.5,6 L 14.5,6">
                                         <Path.Style>
                                             <Style TargetType="Path">
@@ -742,17 +794,17 @@
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="2,0,0,0">
                                 <TextBlock Text="{Binding ApplicationSettingsName}" ToolTip="{Binding ApplicationSettingsName}"
-                                           FontSize="13" FontWeight="SemiBold" Foreground="#EFF5FA" TextTrimming="CharacterEllipsis" />
+                                           FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" />
                                 <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
                                     <Ellipse Width="6" Height="6" Margin="0,0,5,0" VerticalAlignment="Center"
                                              Fill="{Binding ApplicationContextStatusDotColor}" />
                                     <TextBlock Text="{Binding ApplicationContextSubtitle}" ToolTip="{Binding ApplicationRuntimeStatus}"
-                                               FontSize="10.5" Foreground="{StaticResource MutedBrush}"
+                                               FontSize="10.5" Foreground="{DynamicResource MutedBrush}"
                                                TextTrimming="CharacterEllipsis" MaxWidth="192" />
                                 </StackPanel>
                             </StackPanel>
                         </Grid>
-                        <Border Height="1" Background="#25364A" Margin="6,4" />
+                        <Border Height="1" Background="{DynamicResource LineBrush}" Margin="6,4" />
                         <Button x:Name="OpenApplicationFromMenuButton" Content="打开"
                                 Style="{StaticResource ContextMenuItemButton}"
                                 controls:ContextMenuItemChrome.IconData="M 3,2 L 13,8 L 3,14 Z"
@@ -805,11 +857,11 @@
                 </ScrollViewer>
             </Border>
         </Canvas>
-        <Border x:Name="ApplicationDetailBackdrop" Grid.RowSpan="3" Background="#7A030812"
+        <Border x:Name="ApplicationDetailBackdrop" Grid.RowSpan="3" Background="{DynamicResource OverlayBackdropBrush}"
                 Visibility="{Binding IsApplicationDetailSettingsOpen, Converter={StaticResource BooleanVisibility}}" />
         <Border x:Name="ApplicationDetailSettingsPanel" Grid.RowSpan="3" MaxWidth="640" Height="476" MaxHeight="520" Margin="24"
                 VerticalAlignment="Center" HorizontalAlignment="Stretch"
-                Background="{StaticResource PanelBrush}" BorderBrush="#416470" BorderThickness="1" CornerRadius="14"
+                Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource MenuBorderBrush}" BorderThickness="1" CornerRadius="14"
                 Visibility="{Binding IsApplicationDetailSettingsOpen, Converter={StaticResource BooleanVisibility}}"
                 KeyboardNavigation.TabNavigation="Cycle">
             <Border.Effect><DropShadowEffect BlurRadius="32" ShadowDepth="10" Opacity="0.38" Color="#000916" /></Border.Effect>
@@ -818,7 +870,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="20,14">
+                <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="20,14">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -848,7 +900,7 @@
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="{Binding ApplicationSettingsName}" ToolTip="{Binding ApplicationSettingsName}"
                                            FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="应用详细设置" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0" />
+                                <TextBlock Text="应用详细设置" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0" />
                             </StackPanel>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -864,7 +916,7 @@
                         <ColumnDefinition Width="128" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0" Padding="10,12">
+                    <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0" Padding="10,12">
                         <StackPanel>
                             <RadioButton x:Name="AppLaunchDetailTab" Content="启动方式" GroupName="ApplicationDetailSections" Tag="Launch"
                                          Style="{StaticResource SettingsTab}" IsChecked="{Binding IsLaunchDetailSection, Mode=OneWay}" Click="ApplicationDetailTabClicked" />
@@ -930,6 +982,15 @@
                             </StackPanel>
                             <StackPanel x:Name="AppInputDetailSection" Visibility="{Binding IsInputDetailSection, Converter={StaticResource BooleanVisibility}}">
                                 <TextBlock Text="固定输入法" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,10" />
+                                <Border Style="{StaticResource SettingsCard}" Margin="0,0,0,10" Padding="12,10"
+                                        Visibility="{Binding IsInputMethodRulesDisabled, Converter={StaticResource BooleanVisibility}}">
+                                    <DockPanel>
+                                        <Button x:Name="EnableInputComponentButton" DockPanel.Dock="Right" Content="启用组件"
+                                                Style="{StaticResource PrimaryButton}" Padding="10,5" VerticalAlignment="Center"
+                                                IsEnabled="{Binding CanChangeComponents}" Click="EnableInputComponentClicked" />
+                                        <TextBlock Text="前台固定输入法组件未装配，当前不监听前台切换；规则可预先保存。" Style="{StaticResource HintText}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    </DockPanel>
+                                </Border>
                                 <TextBlock Text="前台切换目标" Style="{StaticResource HintText}" Margin="0,0,0,5" />
                                 <ComboBox x:Name="InputProfileBox" ItemsSource="{Binding InputProfiles}" DisplayMemberPath="Name"
                                           SelectedItem="{Binding SelectedInputProfile, Mode=TwoWay}" />
@@ -947,6 +1008,15 @@
                             </StackPanel>
                             <StackPanel x:Name="AppNetworkDetailSection" Visibility="{Binding IsNetworkDetailSection, Converter={StaticResource BooleanVisibility}}">
                                 <TextBlock Text="网络环境" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,10" />
+                                <Border Style="{StaticResource SettingsCard}" Margin="0,0,0,10" Padding="12,10"
+                                        Visibility="{Binding IsNetworkRulesDisabled, Converter={StaticResource BooleanVisibility}}">
+                                    <DockPanel>
+                                        <Button x:Name="EnableDetailNetworkComponentButton" DockPanel.Dock="Right" Content="启用组件"
+                                                Style="{StaticResource PrimaryButton}" Padding="10,5" VerticalAlignment="Center"
+                                                IsEnabled="{Binding CanChangeComponents}" Click="EnableNetworkComponentClicked" />
+                                        <TextBlock Text="Clash 网络检查组件未装配，当前启动会跳过网络校验；规则可预先保存。" Style="{StaticResource HintText}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    </DockPanel>
+                                </Border>
                                 <TextBlock Text="启动条件" Style="{StaticResource HintText}" Margin="0,0,0,5" />
                                 <ComboBox x:Name="NetworkConditionBox" ItemsSource="{Binding Network.Conditions}" DisplayMemberPath="Name"
                                           SelectedValuePath="Kind" SelectedValue="{Binding Network.Condition, Mode=TwoWay}" />
@@ -967,8 +1037,8 @@
                 </Grid>
             </Grid>
         </Border>
-        <Border Grid.RowSpan="3" Background="#90030812" Visibility="{Binding IsActivationPanelOpen, Converter={StaticResource BooleanVisibility}}" />
-        <Border x:Name="WindowPickerPanel" Grid.RowSpan="3" MaxWidth="620" MaxHeight="520" Margin="24" VerticalAlignment="Center" Background="{StaticResource PanelBrush}" BorderBrush="#416470" BorderThickness="1" CornerRadius="20"
+        <Border Grid.RowSpan="3" Background="{DynamicResource OverlayBackdropBrush}" Visibility="{Binding IsActivationPanelOpen, Converter={StaticResource BooleanVisibility}}" />
+        <Border x:Name="WindowPickerPanel" Grid.RowSpan="3" MaxWidth="620" MaxHeight="520" Margin="24" VerticalAlignment="Center" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource MenuBorderBrush}" BorderThickness="1" CornerRadius="20"
                 Visibility="{Binding IsActivationPanelOpen, Converter={StaticResource BooleanVisibility}}" KeyboardNavigation.TabNavigation="Cycle">
             <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="24">
                 <TextBlock Text="{Binding ActivationName}" FontSize="22" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />

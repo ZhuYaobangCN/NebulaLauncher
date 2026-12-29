@@ -22,6 +22,9 @@ public sealed partial class MainViewModel
     private long _recentSaveRevision;
     private string _recentSaveError = "";
     public Func<IReadOnlyList<string>, Task>? SaveRecentApplications { get; set; }
+    public Func<IReadOnlyDictionary<string, ApplicationUsageRecord>, Task>? SaveApplicationUsage { get; set; }
+    public Func<IReadOnlyList<string>, IReadOnlyDictionary<string, ApplicationUsageRecord>, Task>? SaveActivationHistory { get; set; }
+    public Func<DateTimeOffset>? ClockUtc { get; set; }
     public IReadOnlyList<RecentApplicationEntry> RecentApplications => _recentApplications;
     public bool HasRecentApplications => RecentApplications.Count > 0;
     public bool CanActivateRecentApplications => IsSceneInteractive && !IsEditing && !IsSavingLayout &&
@@ -63,19 +66,33 @@ public sealed partial class MainViewModel
     private void RecordRecentApplication(LauncherItem item)
     {
         var history = RecentApplicationsPolicy.RecordSuccessfulActivation(Settings.RecentApplicationIds, item.Id);
-        Settings = Settings with { RecentApplicationIds = history };
+        var usage = ApplicationUsagePolicy.RecordSuccessfulActivation(
+            Settings.ApplicationUsage, item.Id, ClockUtc?.Invoke() ?? DateTimeOffset.UtcNow);
+        Settings = Settings with { RecentApplicationIds = history, ApplicationUsage = usage };
         RefreshRecentApplications();
         var revision = ++_recentSaveRevision;
-        _recentSaveTask = PersistRecentApplicationsAsync(history, revision, _recentSaveTask);
+        _recentSaveTask = PersistRecentApplicationsAsync(history, usage, revision, _recentSaveTask);
     }
 
-    private async Task PersistRecentApplicationsAsync(IReadOnlyList<string> history, long revision, Task previous)
+    private async Task PersistRecentApplicationsAsync(
+        IReadOnlyList<string> history,
+        IReadOnlyDictionary<string, ApplicationUsageRecord> usage,
+        long revision,
+        Task previous)
     {
         await previous;
         await _appearanceSaveGate.WaitAsync();
         try
         {
-            if (SaveRecentApplications is not null) await SaveRecentApplications(history);
+            if (SaveActivationHistory is not null)
+            {
+                await SaveActivationHistory(history, usage);
+            }
+            else if (SaveRecentApplications is not null || SaveApplicationUsage is not null)
+            {
+                if (SaveRecentApplications is not null) await SaveRecentApplications(history);
+                if (SaveApplicationUsage is not null) await SaveApplicationUsage(usage);
+            }
             else if (!IsDemo) throw new InvalidOperationException("设置存储尚未就绪。");
             if (revision == _recentSaveRevision) _recentSaveError = "";
         }

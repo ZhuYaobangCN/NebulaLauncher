@@ -36,4 +36,16 @@ public partial class MainWindow
 
     private void CloseWidgetsClicked(object sender, RoutedEventArgs e) => _viewModel.CloseWidgetLibrary();
 
+    private async void EnableNetworkComponentClicked(object sender, RoutedEventArgs e)
+    {
+        if (_busy || _nativeDialogOpen || ScreenLocked?.Invoke() == true) return;
+        await _viewModel.SetOptionalComponentEnabledAsync(OptionalLauncherComponent.NetworkRules, true);
+    }
+
+    private async void EnableInputComponentClicked(object sender, RoutedEventArgs e)
+    {
+        if (_busy || _nativeDialogOpen || ScreenLocked?.Invoke() == true) return;
+        await _viewModel.SetOptionalComponentEnabledAsync(OptionalLauncherComponent.InputMethodRules, true);
+    }
+
 }

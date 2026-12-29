@@ -89,6 +89,7 @@ public sealed partial class MainViewModel
         get
         {
             if (_applicationSettingsId is not { } id) return "";
+            if (!InputMethodRulesEnabled) return "未装配";
             var rule = _positions.GetValueOrDefault(id)?.InputRule;
             return rule is null || string.IsNullOrWhiteSpace(rule.ProfileId) ? "保持当前" : rule.DisplayName;
         }
@@ -99,6 +100,7 @@ public sealed partial class MainViewModel
         get
         {
             if (_applicationSettingsId is not { } id) return "";
+            if (!NetworkRulesEnabled) return "未装配";
             var rule = _positions.GetValueOrDefault(id)?.NetworkRule;
             if (rule is null) return "不限制";
             return rule.Kind switch

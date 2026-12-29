@@ -63,13 +63,15 @@ internal static class WidgetChecks
             Arrange(window.SnapshotSurface, 1280, 800);
             Require(!Descendants<TextBox>(library).Any() && !Descendants<DatePicker>(library).Any() && !Descendants<ComboBox>(library).Any(),
                 "Widget overview still contains parameter editors.");
-            Require(Descendants<Button>(library).Count() == 14 && Equals(ById<Button>(library, "WidgetToggleTimer").Content, "启用") &&
+            Require(Descendants<Button>(library).Count() == 16 && Equals(ById<Button>(library, "WidgetToggleTimer").Content, "启用") &&
                 Equals(ById<Button>(library, "WidgetToggleDate").Content, "启用") &&
                 Equals(ById<Button>(library, "WidgetToggleSystemStatus").Content, "启用") &&
                 Equals(ById<Button>(library, "WidgetToggleAudioSpectrum").Content, "启用") &&
                 Equals(ById<Button>(library, "WidgetToggleAiUsage").Content, "启用") &&
+                Equals(ById<Button>(library, "WidgetToggleNetworkRules").Content, "关闭") &&
+                Equals(ById<Button>(library, "WidgetToggleInputMethodRules").Content, "关闭") &&
                 Equals(ById<Button>(library, "WidgetToggleScreenFlip").Content, "关闭") &&
-                Equals(ById<Button>(library, "WidgetToggleScreenLock").Content, "关闭"), "Widget overview does not expose seven module switches and seven independent shortcut entries.");
+                Equals(ById<Button>(library, "WidgetToggleScreenLock").Content, "关闭"), "Component overview does not expose nine module switches and seven independent shortcut entries.");
             library.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, keySource, 0, Key.T) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
             Require(model.Session.SearchInitial == 'S' && model.KeyboardTileId == selection, "Widget panel input changed the launcher query.");
             Click(ById<Button>(library, "WidgetToggleTimer"));

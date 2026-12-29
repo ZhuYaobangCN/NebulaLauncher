@@ -1,5 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using NebulaLauncher.Core.Appearance;
+using NebulaLauncher.Core.Interaction;
 
 namespace NebulaLauncher.Core.Models;
 
@@ -75,12 +77,16 @@ public sealed record LauncherSettings
     public IReadOnlyList<MediaFolderEntry> MediaLibrary { get; init; } = [];
     public bool MediaLibraryInitialized { get; init; }
     public IReadOnlyList<string> RecentApplicationIds { get; init; } = [];
+    public IReadOnlyDictionary<string, ApplicationUsageRecord> ApplicationUsage { get; init; } =
+        new Dictionary<string, ApplicationUsageRecord>(StringComparer.Ordinal);
     public IReadOnlyList<DesktopWidget> Widgets { get; init; } = [];
+    public LauncherComponentSettings Components { get; init; } = new();
     public bool CenterCursorOnOpen { get; init; } = true;
     public LayoutOptions Layout { get; init; } = new();
     public IReadOnlyList<ApplicationSource> Sources { get; init; } = [];
     public bool AutoSyncSources { get; init; }
     public double TransparencyPercent { get; init; } = 20;
+    public string SkinId { get; init; } = LauncherSkins.DefaultId;
     public string? CustomWallpaperPath { get; init; }
     [JsonExtensionData] public Dictionary<string, JsonElement>? AdditionalData { get; init; }
     public MihomoConnectionSettings ProxyConnection { get; init; } = new();

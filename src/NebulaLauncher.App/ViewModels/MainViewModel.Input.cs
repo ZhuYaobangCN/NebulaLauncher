@@ -50,8 +50,10 @@ public sealed partial class MainViewModel
     private void RebuildSearch()
     {
         var groups = _catalog.Categories.Select(c => new SearchGroup(c.Id,
-            _catalog.Items.Where(i => i.CategoryId == c.Id && InitialMatcher.Matches(i.Name, Session.SearchInitial!.Value))
-                .OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase).Select(i => i.Id).ToArray())).ToArray();
+            ApplicationUsagePolicy.OrderByFrequency(
+                _catalog.Items.Where(i => i.CategoryId == c.Id && InitialMatcher.Matches(i.Name, Session.SearchInitial!.Value)).ToArray(),
+                Settings.ApplicationUsage, Settings.RecentApplicationIds, StringComparer.CurrentCultureIgnoreCase)
+                .Select(i => i.Id).ToArray())).ToArray();
         var layout = InitialSearchLayout.Arrange(groups, _viewport, SceneLayoutOptions);
         var items = _catalog.Items.ToDictionary(i => i.Id);
         SearchGroups = layout.Groups.Select(g => { var category = _catalog.Categories.First(c => c.Id == g.CategoryId);

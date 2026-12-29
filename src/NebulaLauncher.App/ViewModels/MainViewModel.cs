@@ -51,6 +51,8 @@ public sealed partial class MainViewModel : ObservableObject
         Settings = settings;
         InitializeApplicationSizing();
         InitializeAuxiliaryFeatures();
+        InitializeComponents();
+        InitializeSkin();
         _transparencyPercent = settings.TransparencyPercent;
         _layout = layout;
         _launcher = launcher;
@@ -225,6 +227,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (_mediaOpening || IsSavingLayout || IsLaunchPromptOpen || IsActivationPanelOpen || IsApplicationSettingsOpen || Session.Stage == LauncherStage.Hidden) return false;
         if (SetProperty(ref _isSettingsOpen, true, nameof(IsSettingsOpen))) _wallpaperEditorGeneration++;
         NotifyWallpaper();
+        NotifySkin();
         NotifyHistory();
         NotifyBackup();
         NotifySources();
@@ -241,6 +244,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (!SetProperty(ref _isSettingsOpen, false, nameof(IsSettingsOpen))) return;
         _wallpaperEditorGeneration++;
         NotifyWallpaper();
+        NotifySkin();
         NotifyHistory();
         CancelBackupPreview(); NotifyBackup();
         NotifyAutoStart();
@@ -533,18 +537,20 @@ public sealed partial class MainViewModel : ObservableObject
         else
         {
             var category = _catalog.Categories.First(x => x.Id == Session.ActiveCategoryId);
-            var items = _catalog.Items.Where(x => x.CategoryId == category.Id).ToArray();
+            var items = ApplicationUsagePolicy.OrderByFrequency(
+                _catalog.Items.Where(x => x.CategoryId == category.Id).ToArray(),
+                Settings.ApplicationUsage, Settings.RecentApplicationIds);
             var expandedOptions = ExpandedOptions;
             var ids = items.Select(x => x.Id).ToArray();
             var result = EditableLayout.ArrangeApplications(_layout, ids, _anchor!.Value, _viewport, expandedOptions,
                 LayoutCustomizations.Positions(ids, _positions, category.Id));
             var byId = items.ToDictionary(x => x.Id);
-            var selected = new SceneTile(category.Id, category.Name, $"{items.Length} 个应用", category.Accent,
+            var selected = new SceneTile(category.Id, category.Name, $"{items.Count} 个应用", category.Accent,
                 new(category.Id, _anchor.Value, Math.Min(expandedOptions.ApplicationRadius, _selectedCategoryRadius * 0.7)), true, true);
             Tiles = new[] { selected }.Concat(result.Tiles.Select(placement => new SceneTile(
                 placement.Id, byId[placement.Id].Name, "", category.Accent, placement, false, false, byId[placement.Id]))).ToArray();
             Extent = result.Extent;
-            if (items.Length == 0) Status = "这个分类还是空的；可在其他分类中进入调整布局，把应用拖到本分类。导入入口位于“我的快捷方式”。";
+            if (items.Count == 0) Status = "这个分类还是空的；可在其他分类中进入调整布局，把应用拖到本分类。导入入口位于“我的快捷方式”。";
         }
         SynchronizeKeyboardSelection();
         NotifyHistory();

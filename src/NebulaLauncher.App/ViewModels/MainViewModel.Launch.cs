@@ -156,7 +156,7 @@ public sealed partial class MainViewModel
     private async Task StartPreparedLaunchAsync(LauncherItem item)
     {
         if (Session.Stage == LauncherStage.Hidden) return;
-        var rule = _positions.GetValueOrDefault(item.Id)?.NetworkRule;
+        var rule = NetworkRulesEnabled ? _positions.GetValueOrDefault(item.Id)?.NetworkRule : null;
         if (rule is not null && rule.Kind != NetworkConditionKind.None)
         {
             _pendingLaunch = item; _pendingRule = rule; _launchCancellation = new();
@@ -182,7 +182,7 @@ public sealed partial class MainViewModel
         foreach (var name in new[] { nameof(IsActivationPanelOpen), nameof(CanChooseWindow), nameof(ActivationName), nameof(ActivationMessage), nameof(WindowChoices), nameof(SelectedWindow), nameof(IsSceneInteractive), nameof(CanEditLayout) }) OnPropertyChanged(name);
     }
 
-    private void NotifySavingLayout() { OnPropertyChanged(nameof(IsSavingLayout)); OnPropertyChanged(nameof(CanEditLayout)); OnPropertyChanged(nameof(CanDeleteApplication)); OnPropertyChanged(nameof(CanApplyShortcuts)); NotifyApplicationContextState(); NotifyAdministratorLaunch(); NotifyApplicationIconEditor(); NotifyWallpaper(); NotifyMediaLibrary(); NotifyHistory(); NotifyBackup(); NotifyAutoStart(); NotifyTaskbarPinning(); NotifySources(); }
+    private void NotifySavingLayout() { OnPropertyChanged(nameof(IsSavingLayout)); OnPropertyChanged(nameof(CanEditLayout)); OnPropertyChanged(nameof(CanDeleteApplication)); OnPropertyChanged(nameof(CanApplyShortcuts)); NotifyApplicationContextState(); NotifyAdministratorLaunch(); NotifyApplicationIconEditor(); NotifyWallpaper(); NotifySkin(); NotifyComponents(); NotifyMediaLibrary(); NotifyHistory(); NotifyBackup(); NotifyAutoStart(); NotifyTaskbarPinning(); NotifySources(); }
 
     public async Task RefreshRuntimeStateAsync()
     {
