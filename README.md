@@ -8,7 +8,7 @@
 
 蜂窝分类启动 · 英文/拼音首字母秒搜 · Win11 风格右键规则 · 轻量桌面小组件
 
-[![Version: 0.1.0-beta.5](https://img.shields.io/badge/Preview-0.1.0--beta.5-27866b?style=for-the-badge)](https://github.com/ZhuYaobangCN/NebulaLauncher/releases/tag/v0.1.0-beta.5)
+[![Version: 0.1.0-beta.6](https://img.shields.io/badge/Preview-0.1.0--beta.6-27866b?style=for-the-badge)](https://github.com/ZhuYaobangCN/NebulaLauncher/releases/tag/v0.1.0-beta.6)
 [![CI](https://img.shields.io/github/actions/workflow/status/ZhuYaobangCN/NebulaLauncher/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/ZhuYaobangCN/NebulaLauncher/actions/workflows/ci.yml)
 ![Windows 11 x64](https://img.shields.io/badge/Windows-11%20x64-4385be?style=for-the-badge)
 ![.NET 10 / WPF](https://img.shields.io/badge/.NET-10%20%2F%20WPF-7057b8?style=for-the-badge)

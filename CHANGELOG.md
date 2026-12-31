@@ -1,11 +1,11 @@
 # Changelog
 
-## Unreleased (0.1.0-beta.6 候选)
+## 0.1.0-beta.6 (2027-01-01 · GitHub Pre-release)
 
 - 新增**外部热加载插件引擎（免重装扩展）**：支持在 `%LOCALAPPDATA%\NebulaLauncher\plugins\<id>\` 直接导入 `.zip` 插件包或 `manifest.json` + `plugin.lua` 扩展桌面与置顶小组件，后续新增或修改插件无需重新编译或重装主程序。
   - **沙箱与权限模型**：MoonSharp Lua 沙箱仅开放基础/数学/字符串/表库并设指令预算；HTTPS 白名单与只读 CLI 参数白名单由宿主强制校验并在首次启用或权限指纹变更时要求用户确认；`Secret` 字段经当前用户 Windows DPAPI 加密并由 C# 宿主在请求头中注入 `{{secret:<key>}}`，Lua 不可读取明文。
   - **声明式 HUD 与自动设置页**：新增 `ExternalPluginWidgetFace`、`ExternalPluginParameterControl`（自动生成文本/整数/开关/下拉/DPAPI 密钥表单与一键「重载脚本」）、`ExternalPluginWidgetWindow`（复用桌面层投影与置顶穿透）及 `LazyExternalPluginRuntime`（零启用时不驻留后台宿主与脚本运行时）。
-  - **首个外部插件包 `plugins/ai-usage/`**：将 AI 额度（Antigravity CLI `agy usage --json` Gemini 订阅配额 + DeepSeek API 余额）制作成标准外部插件包，适配 `agy v1.6.5` `command.data.groups` 输出与 `disabled: true` 过滤、`%LOCALAPPDATA%\agy\bin\agy.exe` 自动发现；「组件装配」面板新增「导入插件…」「重新扫描」「打开插件目录」并在装配外部替代插件时自动隐藏旧内置卡片，同步新增 `docs/PLUGINS.md` 插件开发与安装指南。
+  - **首个外部插件包 `plugins/ai-usage/`**（独立包仅 ~4.5 KB）：以一致的双进度长条展示 Antigravity CLI `agy usage --json` 的 Gemini 5h 与周剩余配额及各自重置倒计时，未配置 DeepSeek API Key 时自动隐藏 DeepSeek 分区、配置后无缝展示余额与赠额；兼容 `agy v1.6.5` `command.data.groups` 输出与 `%LOCALAPPDATA%\agy\bin\agy.exe` 自动发现。「组件装配」顶部接入「导入插件…」「重新扫描」「打开插件目录」并在装配外部替代插件时自动隐藏旧内置卡片，新增 `docs/PLUGINS.md` 指南。
 - 同步修复内置 `AiUsageJsonParser` 与 `WindowsAiUsageSource` 对实机 `agy v1.6.5` 输出格式与默认安装目录的兼容。
 - 新增高频优先应用排列：在 schema 1 本地设置 JSON 中记录成功打开/切回应用的本地启动频次与时间戳（`ApplicationUsage`），分类展开时自动将高频应用排入离分类中心最近的内圈蜂窝格、检索结果同步按高频靠前；保留用户手动拖放固定的磁贴位置，并将分类内重置按钮明确为「恢复本分类高频自动排布」（可撤销）。
 - 新增 5 套整套内置预设皮肤（`深空星云`、`极光翡翠`、`曜石暗金`、`暮光星玫`、`霜白轻雾`）：抽离 `LauncherSkins` 与动态资源调色板，同步切换设置面板、控件、磁贴、右键菜单配色与轻量程序生成背景；自选本地壁纸仍优先覆盖背景，支持在「设置 → 外观与布局」一键实时预览与恢复默认。
