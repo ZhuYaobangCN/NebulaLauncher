@@ -122,10 +122,10 @@ internal static class ExternalPluginChecks
         var display = new PluginCardDisplay(
             "AI 额度监控",
             [
-                new("GEMINI", "53%", "Antigravity Pro · 周剩余 70%", "3h 34m 后重置", Progress: 0.526, Warning: false),
-                new("DEEPSEEK", "¥48.50", "赠送 ¥8.50 · 充值 ¥40.00", "可用", Progress: null, Warning: false)
+                new("GEMINI · 5H 额度", "53%", "", "3h 34m 后重置", Progress: 0.526, Warning: false),
+                new("GEMINI · 周额度", "70%", "", "23h 13m 后重置", Progress: 0.698, Warning: false)
             ],
-            "刚刚更新 · 每 15 分钟 · 外部热加载插件");
+            "刚刚更新 · 每 15 分钟");
         face.Render(display, busy: false);
 
         var cardFrame = new WidgetFrame
@@ -137,6 +137,18 @@ internal static class ExternalPluginChecks
         };
         Capture(cardFrame, (int)installed.Manifest.DefaultWidth, (int)installed.Manifest.DefaultHeight,
             Path.Combine(output, "external-plugin-ai-usage-face.png"));
+
+        var withDeepSeek = new PluginCardDisplay(
+            "AI 额度监控",
+            [
+                new("GEMINI · 5H 额度", "53%", "", "3h 34m 后重置", Progress: 0.526, Warning: false),
+                new("GEMINI · 周额度", "70%", "", "23h 13m 后重置", Progress: 0.698, Warning: false),
+                new("DEEPSEEK", "¥48.50", "赠送 ¥8.50 · 充值 ¥40.00", "可用", Progress: null, Warning: false)
+            ],
+            "刚刚更新 · 每 15 分钟");
+        face.Render(withDeepSeek, busy: false);
+        Capture(cardFrame, (int)installed.Manifest.DefaultWidth, (int)installed.Manifest.DefaultHeight,
+            Path.Combine(output, "external-plugin-ai-usage-face-3sec.png"));
 
         var state = ExternalPluginController.CreateDefaultState(installed, isVisible: true, approved: true);
         var secrets = new StubProtector();

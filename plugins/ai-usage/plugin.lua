@@ -1,5 +1,5 @@
 -- Nebula Launcher External Plugin: AI 额度监控 (Gemini + DeepSeek)
--- Hot-reloadable: edit this file and click "重载脚本" or "立即刷新" without reinstalling Nebula Launcher.
+-- Hot-reloadable: edit this file and click "刷新" or "重载脚本" without reinstalling Nebula Launcher.
 
 local M = {}
 
@@ -76,37 +76,30 @@ local function is_short_bucket(bucket)
   return string.find(label, "5h", 1, true) ~= nil or string.find(label, "hour", 1, true) ~= nil or string.find(label, "short", 1, true) ~= nil
 end
 
-local function query_gemini(ctx)
+local function query_gemini_sections(ctx)
   if not ctx.settings.gemini_enabled then
-    return {
-      label = "GEMINI",
-      primary = "已关闭",
-      secondary = "在插件设置中启用 agy CLI 查询",
-      badge = "",
-      progress = 0,
-      warning = false
-    }
+    return {}, false, nil
   end
 
   local res = ctx.cli_run("agy", { "usage", "--json" })
   if not res.ok then
     if res.error == "not_found" then
-      return { label = "GEMINI", primary = "未安装 agy", secondary = "请安装 Antigravity CLI 或在设置中指定路径", badge = "异常", progress = 0, warning = true }
+      return { { label = "GEMINI", primary = "未安装 agy", secondary = "请安装 Antigravity CLI 或在设置中指定路径", badge = "异常", progress = 0, warning = true } }, true, nil
     elseif res.error == "configured_path_invalid" then
-      return { label = "GEMINI", primary = "路径无效", secondary = "指定的 agy 路径不存在或不可执行", badge = "异常", progress = 0, warning = true }
+      return { { label = "GEMINI", primary = "路径无效", secondary = "指定的 agy 路径不存在或不可执行", badge = "异常", progress = 0, warning = true } }, true, nil
     elseif res.error == "timeout" then
-      return { label = "GEMINI", primary = "查询超时", secondary = "agy 配额查询超时，稍后重试", badge = "超时", progress = 0, warning = true }
+      return { { label = "GEMINI", primary = "查询超时", secondary = "agy 配额查询超时，稍后重试", badge = "超时", progress = 0, warning = true } }, true, nil
     end
     local combined = string.lower((res.stderr or "") .. " " .. (res.stdout or ""))
     if string.find(combined, "login", 1, true) or string.find(combined, "sign in", 1, true) or string.find(combined, "unauthenticated", 1, true) or string.find(combined, "auth", 1, true) then
-      return { label = "GEMINI", primary = "未登录", secondary = "请先在终端登录 Antigravity CLI", badge = "需登录", progress = 0, warning = true }
+      return { { label = "GEMINI", primary = "未登录", secondary = "请先在终端登录 Antigravity CLI", badge = "需登录", progress = 0, warning = true } }, true, nil
     end
-    return { label = "GEMINI", primary = "查询失败", secondary = "agy 返回退出码 " .. tostring(res.exit_code), badge = "异常", progress = 0, warning = true }
+    return { { label = "GEMINI", primary = "查询失败", secondary = "agy 返回退出码 " .. tostring(res.exit_code), badge = "异常", progress = 0, warning = true } }, true, nil
   end
 
   local parsed, parse_err = ctx.json_parse(res.stdout or "")
   if type(parsed) ~= "table" then
-    return { label = "GEMINI", primary = "格式异常", secondary = "agy 返回内容无法解析：" .. tostring(parse_err or ""), badge = "异常", progress = 0, warning = true }
+    return { { label = "GEMINI", primary = "格式异常", secondary = "agy 返回内容无法解析：" .. tostring(parse_err or ""), badge = "异常", progress = 0, warning = true } }, true, nil
   end
 
   -- Support agy v1.6+ envelope (command.data.groups) as well as data.groups / root groups
@@ -165,54 +158,55 @@ local function query_gemini(ctx)
     end
   end
 
-  local primary_frac = short_frac or weekly_frac
-  if primary_frac == nil then
-    return { label = "GEMINI", primary = "暂无数据", secondary = "未在 agy 输出中找到有效配额窗口", badge = "", progress = 0, warning = true }
+  if short_frac == nil and weekly_frac == nil then
+    return { { label = "GEMINI", primary = "暂无数据", secondary = "未在 agy 输出中找到有效配额窗口", badge = "", progress = 0, warning = true } }, true, nil
   end
 
   local plan = root.plan or parsed.plan or (type(root.subscription) == "table" and root.subscription.tier) or nil
   local credits = root.credits_balance or root.ai_credits or root.credits
-  local detail_parts = {}
-  if type(plan) == "string" and #plan > 0 then detail_parts[#detail_parts + 1] = plan end
-  if short_frac ~= nil and weekly_frac ~= nil then
-    detail_parts[#detail_parts + 1] = "周剩余 " .. format_percent(weekly_frac)
-  end
-  if type(credits) == "number" then
-    detail_parts[#detail_parts + 1] = string.format("积分 %.0f", credits)
-  end
-  local secondary = #detail_parts > 0 and table.concat(detail_parts, " · ") or "Antigravity 订阅配额"
-  local reset_text = format_reset(short_reset or weekly_reset)
-  local warn = primary_frac < 0.15 or (weekly_frac ~= nil and weekly_frac < 0.15)
+  local meta_parts = {}
+  if type(plan) == "string" and #plan > 0 then meta_parts[#meta_parts + 1] = plan end
+  if type(credits) == "number" then meta_parts[#meta_parts + 1] = string.format("积分 %.0f", credits) end
+  local meta_tag = #meta_parts > 0 and table.concat(meta_parts, " · ") or nil
 
-  return {
-    label = "GEMINI",
-    primary = format_percent(primary_frac),
-    secondary = secondary,
-    badge = reset_text,
-    progress = primary_frac,
-    warning = warn
-  }
+  local sections = {}
+  local any_warn = false
+
+  -- 5h quota bar
+  if short_frac ~= nil then
+    local warn = short_frac < 0.15
+    any_warn = any_warn or warn
+    sections[#sections + 1] = {
+      label = "GEMINI · 5H 额度",
+      primary = format_percent(short_frac),
+      secondary = "",
+      badge = format_reset(short_reset),
+      progress = short_frac,
+      warning = warn
+    }
+  end
+
+  -- Weekly quota bar (identical progress-bar style as 5h quota)
+  if weekly_frac ~= nil then
+    local warn = weekly_frac < 0.15
+    any_warn = any_warn or warn
+    sections[#sections + 1] = {
+      label = "GEMINI · 周额度",
+      primary = format_percent(weekly_frac),
+      secondary = "",
+      badge = format_reset(weekly_reset),
+      progress = weekly_frac,
+      warning = warn
+    }
+  end
+
+  return sections, any_warn, meta_tag
 end
 
-local function query_deepseek(ctx)
-  if not ctx.settings.deepseek_enabled then
-    return {
-      label = "DEEPSEEK",
-      primary = "已关闭",
-      secondary = "在插件设置中启用 API 余额查询",
-      badge = "",
-      warning = false
-    }
-  end
-
-  if not ctx.has_secret("deepseek_api_key") then
-    return {
-      label = "DEEPSEEK",
-      primary = "未配置",
-      secondary = "在插件设置中填写 API Key（DPAPI 加密）",
-      badge = "待配置",
-      warning = false
-    }
+local function query_deepseek_section(ctx)
+  -- Hide DeepSeek completely when disabled or API key is not configured
+  if not ctx.settings.deepseek_enabled or not ctx.has_secret("deepseek_api_key") then
+    return nil, false
   end
 
   local res = ctx.http_get("https://api.deepseek.com/user/balance", {
@@ -221,20 +215,20 @@ local function query_deepseek(ctx)
   })
   if not res.ok then
     if res.status == 401 or res.status == 403 then
-      return { label = "DEEPSEEK", primary = "认证失败", secondary = "API 密钥无效或无权限", badge = "异常", warning = true }
+      return { label = "DEEPSEEK", primary = "认证失败", secondary = "API 密钥无效或无权限", badge = "异常", warning = true }, true
     elseif res.status == 429 then
-      return { label = "DEEPSEEK", primary = "频率受限", secondary = "请求过于频繁，稍后自动重试", badge = "限流", warning = true }
+      return { label = "DEEPSEEK", primary = "频率受限", secondary = "请求过于频繁，稍后自动重试", badge = "限流", warning = true }, true
     elseif res.error == "timeout" then
-      return { label = "DEEPSEEK", primary = "连接超时", secondary = "连接 DeepSeek API 超时", badge = "超时", warning = true }
+      return { label = "DEEPSEEK", primary = "连接超时", secondary = "连接 DeepSeek API 超时", badge = "超时", warning = true }, true
     elseif res.error == "secret_decrypt_failed" then
-      return { label = "DEEPSEEK", primary = "密钥异常", secondary = "本地密钥无法解密，请重新输入并保存", badge = "异常", warning = true }
+      return { label = "DEEPSEEK", primary = "密钥异常", secondary = "本地密钥无法解密，请重新输入并保存", badge = "异常", warning = true }, true
     end
-    return { label = "DEEPSEEK", primary = "查询失败", secondary = tostring(res.error or "无法连接 DeepSeek API"), badge = "异常", warning = true }
+    return { label = "DEEPSEEK", primary = "查询失败", secondary = tostring(res.error or "无法连接 DeepSeek API"), badge = "异常", warning = true }, true
   end
 
   local parsed = ctx.json_parse(res.body or "")
   if type(parsed) ~= "table" then
-    return { label = "DEEPSEEK", primary = "格式异常", secondary = "DeepSeek 响应无法解析", badge = "异常", warning = true }
+    return { label = "DEEPSEEK", primary = "格式异常", secondary = "DeepSeek 响应无法解析", badge = "异常", warning = true }, true
   end
 
   local infos = parsed.balance_infos
@@ -252,7 +246,7 @@ local function query_deepseek(ctx)
   end
 
   if chosen == nil then
-    return { label = "DEEPSEEK", primary = "暂无余额", secondary = "账号下无可用币种余额信息", badge = "", warning = true }
+    return { label = "DEEPSEEK", primary = "暂无余额", secondary = "账号下无可用币种余额信息", badge = "", warning = true }, true
   end
 
   local currency = tostring(chosen.currency or "CNY")
@@ -268,18 +262,37 @@ local function query_deepseek(ctx)
     secondary = string.format("赠送 %s · 充值 %s", format_money(currency, granted), format_money(currency, topped)),
     badge = available and "可用" or "不可用",
     warning = warn
-  }
+  }, warn
 end
 
 function M.render(ctx)
-  local gemini = query_gemini(ctx)
-  local deepseek = query_deepseek(ctx)
+  local sections, gemini_warn, meta_tag = query_gemini_sections(ctx)
+  local deepseek, deepseek_warn = query_deepseek_section(ctx)
+  if deepseek ~= nil then
+    sections[#sections + 1] = deepseek
+  end
+
+  if #sections == 0 then
+    sections[1] = {
+      label = "AI 额度",
+      primary = "未启用",
+      secondary = "请在插件设置中启用 Gemini 或配置 DeepSeek API Key",
+      badge = "",
+      warning = false
+    }
+  end
+
   local mins = math.max(1, math.floor((ctx.refresh_seconds or 900) / 60 + 0.5))
+  local footer_parts = { "刚刚更新", string.format("每 %d 分钟", mins) }
+  if meta_tag ~= nil then
+    footer_parts[#footer_parts + 1] = meta_tag
+  end
+
   return {
     title = ctx.title,
-    sections = { gemini, deepseek },
-    footer = string.format("刚刚更新 · 每 %d 分钟 · 外部热加载插件", mins),
-    warning = gemini.warning or deepseek.warning
+    sections = sections,
+    footer = table.concat(footer_parts, " · "),
+    warning = gemini_warn or deepseek_warn
   }
 end
 

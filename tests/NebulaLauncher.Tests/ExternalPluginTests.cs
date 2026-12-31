@@ -375,26 +375,43 @@ public sealed class ExternalPluginTests
                 }
             };
 
+            // With DeepSeek API key configured: two Gemini progress bars (5h + weekly) + DeepSeek balance.
             var display = await runtime.ExecuteAsync(installed, state);
             Assert.Null(display.Error);
-            Assert.Equal(2, display.Sections.Count);
+            Assert.Equal(3, display.Sections.Count);
 
-            var gemini = display.Sections[0];
-            Assert.Equal("GEMINI", gemini.Label);
-            Assert.Equal("53%", gemini.Primary);
-            Assert.Contains("周剩余 70%", gemini.Secondary);
-            Assert.Equal("3h 34m 后重置", gemini.Badge);
-            Assert.NotNull(gemini.Progress);
-            Assert.InRange(gemini.Progress!.Value, 0.52, 0.53);
-            Assert.False(gemini.Warning);
+            var gemini5h = display.Sections[0];
+            Assert.Equal("GEMINI · 5H 额度", gemini5h.Label);
+            Assert.Equal("53%", gemini5h.Primary);
+            Assert.Equal("3h 34m 后重置", gemini5h.Badge);
+            Assert.NotNull(gemini5h.Progress);
+            Assert.InRange(gemini5h.Progress!.Value, 0.52, 0.53);
+            Assert.False(gemini5h.Warning);
 
-            var deepSeek = display.Sections[1];
+            var geminiWeekly = display.Sections[1];
+            Assert.Equal("GEMINI · 周额度", geminiWeekly.Label);
+            Assert.Equal("70%", geminiWeekly.Primary);
+            Assert.Equal("23h 13m 后重置", geminiWeekly.Badge);
+            Assert.NotNull(geminiWeekly.Progress);
+            Assert.InRange(geminiWeekly.Progress!.Value, 0.69, 0.70);
+            Assert.False(geminiWeekly.Warning);
+
+            var deepSeek = display.Sections[2];
             Assert.Equal("DEEPSEEK", deepSeek.Label);
             Assert.Equal("¥48.50", deepSeek.Primary);
             Assert.Contains("赠送 ¥8.50", deepSeek.Secondary);
             Assert.Contains("充值 ¥40.00", deepSeek.Secondary);
             Assert.Equal("可用", deepSeek.Badge);
             Assert.False(deepSeek.Warning);
+
+            // Without DeepSeek API key configured: hide DeepSeek completely, leaving only the two Gemini bars.
+            var noDeepSeekState = ExternalPluginController.CreateDefaultState(installed, isVisible: true, approved: true);
+            var noDeepSeekDisplay = await runtime.ExecuteAsync(installed, noDeepSeekState);
+            Assert.Null(noDeepSeekDisplay.Error);
+            Assert.Equal(2, noDeepSeekDisplay.Sections.Count);
+            Assert.Equal("GEMINI · 5H 额度", noDeepSeekDisplay.Sections[0].Label);
+            Assert.Equal("GEMINI · 周额度", noDeepSeekDisplay.Sections[1].Label);
+            Assert.DoesNotContain(noDeepSeekDisplay.Sections, s => s.Label.Contains("DEEPSEEK", StringComparison.OrdinalIgnoreCase));
         }
         finally
         {
